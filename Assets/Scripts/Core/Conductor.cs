@@ -33,6 +33,12 @@ public class Conductor : MonoBehaviour
     /// <summary>새 박자에 진입할 때 호출된다. 인자는 박자 번호(0부터).</summary>
     public event Action<int> OnBeat;
 
+    /// <summary>
+    /// StartSong으로 재생이 예약된 직후 호출된다. 박자 → dspTime 변환은 이 시점부터 유효하므로,
+    /// 노트 시각을 미리 계산하는 쪽(StageController)은 이 이벤트를 받고 계산한다.
+    /// </summary>
+    public event Action SongStarted;
+
     private AudioSource musicSource;
     private double songStartDspTime;   // 오디오 파일의 0초가 재생되는 dspTime
     private int lastReportedBeat = -1;
@@ -81,7 +87,11 @@ public class Conductor : MonoBehaviour
         musicSource.PlayScheduled(songStartDspTime);
         lastReportedBeat = -1;
         IsPlaying = true;
+        SongStarted?.Invoke();
     }
+
+    /// <summary>현재 시각을 dspTime 기준으로. 입력 시각과 같은 방식으로 변환하므로 판정과 비교할 때 쓴다.</summary>
+    public double CurrentDspTime => RealtimeToDspTime(Time.realtimeSinceStartupAsDouble);
 
     public void StopSong()
     {
