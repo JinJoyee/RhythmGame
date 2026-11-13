@@ -1,0 +1,138 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87460e28cc36fb7419493f3705a98b2b, type: 3}
+  m_Name: Stage1Chart
+  m_EditorClassIdentifier: RhythmGame.Chart::StageChart
+  text: "\uB9C8\uAC10\uC740 \uB0B4\uC77C \uC544\uCE68\uC774\uB2E4. \uD55C \uC904
+    \uC4F0\uACE0 \uC9C0\uC6B4\uB2E4. \uB610 \uD55C \uC904 \uC4F0\uACE0 \uC9C0\uC6B4\uB2E4.
+    \uCC3D\uBC16\uC740 \uC544\uC9C1 \uC5B4\uB461\uB2E4. \uADF8\uB7EC\uB2E4 \uAC11\uC790\uAE30
+    \uC190\uC774 \uBE68\uB77C\uC9C4\uB2E4. \uC0DD\uAC01\uD560 \uD2C8\uB3C4 \uC5C6\uC774
+    \uC4F4\uB2E4. \uB9DE\uCDA4\uBC95\uC740 \uB098\uC911\uC5D0 \uBCF4\uC790. \uC800\uC7A5.
+    \uC77C\uB2E8 \uC790\uC790. \uACE0\uCE58\uB294 \uAC74 \uB0B4\uC77C\uC758 \uB098\uC5D0\uAC8C."
+  endBeat: 104
+  sections:
+  - label: "\uADF8\uB8E8\uBE0C \uB3C4\uC785 (4\uBC15\uB9C8\uB2E4)"
+    startBeat: 0
+    endBeat: 16
+    intervalBeats: 4
+    addBurst: 0
+    burstBeatInBar: 3
+  - label: "\uADF8\uB8E8\uBE0C (2\uBC15\uB9C8\uB2E4)"
+    startBeat: 16
+    endBeat: 56
+    intervalBeats: 2
+    addBurst: 0
+    burstBeatInBar: 3
+  - label: "\uBE4C\uB4DC\uC5C5 (\uB9E4 \uBC15)"
+    startBeat: 56
+    endBeat: 64
+    intervalBeats: 1
+    addBurst: 0
+    burstBeatInBar: 3
+  - label: "\uD074\uB77C\uC774\uB9E5\uC2A4 (\uB9E4 \uBC15 + 4\uBC88\uC9F8 \uBC15
+      \uC5F0\uD0C0)"
+    startBeat: 64
+    endBeat: 96
+    intervalBeats: 1
+    addBurst: 1
+    burstBeatInBar: 3
+  - label: "\uB9C8\uBB34\uB9AC (\uB9E4 \uBC15)"
+    startBeat: 96
+    endBeat: 100
+    intervalBeats: 1
+    addBurst: 0
+    burstBeatInBar: 3
+  - label: "\uB9C8\uBB34\uB9AC (2\uBC15\uB9C8\uB2E4)"
+    startBeat: 100
+    endBeat: 104
+    intervalBeats: 2
+    addBurst: 0
+    burstBeatInBar: 3
+  noteBeats:
+  - 0
+  - 4
+  - 8
+  - 12
+  - 16
+  - 18
+  - 20
+  - 22
+  - 24
+  - 26
+  - 28
+  - 30
+  - 32
+  - 34
+  - 36
+  - 38
+  - 40
+  - 42
+  - 44
+  - 46
+  - 48
+  - 50
+  - 52
+  - 54
+  - 56
+  - 57
+  - 58
+  - 59
+  - 60
+  - 61
+  - 62
+  - 63
+  - 64
+  - 65
+  - 66
+  - 67
+  - 67.5
+  - 68
+  - 69
+  - 70
+  - 71
+  - 71.5
+  - 72
+  - 73
+  - 74
+  - 75
+  - 75.5
+  - 76
+  - 77
+  - 78
+  - 79
+  - 79.5
+  - 80
+  - 81
+  - 82
+  - 83
+  - 83.5
+  - 84
+  - 85
+  - 86
+  - 87
+  - 87.5
+  - 88
+  - 89
+  - 90
+  - 91
+  - 91.5
+  - 92
+  - 93
+  - 94
+  - 95
+  - 95.5
+  - 96
+  - 97
+  - 98
+  - 99
+  - 100
+  - 102

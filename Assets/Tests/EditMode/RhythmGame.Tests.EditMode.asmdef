@@ -3,6 +3,7 @@
     "rootNamespace": "",
     "references": [
         "RhythmGame.Judgement",
+        "RhythmGame.Chart",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
