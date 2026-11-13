@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -10,10 +11,28 @@ public class JudgementSettings : ScriptableObject
     [Min(0f)]
     [SerializeField] private float hitWindowMs = 80f;
 
+    [Tooltip("판정 대상 창(ms). 다음 노트의 ±이 범위 안 입력만 그 노트에 대한 입력으로 본다. 밖은 무시.\n" +
+             "Hit 범위 이상, 노트 최소 간격의 절반 미만이어야 한다 (연타 반 박 ≈ 326ms → 163ms 미만).")]
+    [Min(0f)]
+    [SerializeField] private float considerWindowMs = 150f;
+
     public float HitWindowMs => hitWindowMs;
+    public float ConsiderWindowMs => considerWindowMs;
 
     public Judge CreateJudge()
     {
         return new Judge(hitWindowMs);
+    }
+
+    /// <param name="noteTimesSec">노트 시각(dspTime 기준 초, 오름차순)</param>
+    public NoteTracker CreateNoteTracker(IReadOnlyList<double> noteTimesSec)
+    {
+        return new NoteTracker(noteTimesSec, CreateJudge(), considerWindowMs, hitWindowMs);
+    }
+
+    // 인스펙터에서 창을 Hit 범위보다 작게 줄이면 바로 막는다 (NoteTracker 생성 시 예외가 나기 전에).
+    private void OnValidate()
+    {
+        if (considerWindowMs < hitWindowMs) considerWindowMs = hitWindowMs;
     }
 }
