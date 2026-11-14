@@ -26,6 +26,13 @@ public class Conductor : MonoBehaviour
     [Tooltip("재생 예약 시 여유 시간(초). 오디오 로딩 지연으로 시작이 밀리는 것을 방지.")]
     [SerializeField] private double scheduleLeadTimeSec = 0.5;
 
+    [Tooltip("곡을 이 박자 위치부터 재생한다 (인트로 대기 줄이기). 박자 계산은 그대로.\n" +
+             "-16 = 박자 0의 4마디 전(파일 약 11초, 저음이 처음 들어오는 곳). 파일 0초보다 앞이면 처음부터.")]
+    [SerializeField] private float clipStartBeat = -16f;
+
+    [Tooltip("곡 중간부터 재생할 때 소리가 툭 끊기며 시작하지 않도록 볼륨을 올리는 시간(초). 0 = 바로")]
+    [SerializeField] private float startFadeInSec = 0.3f;
+
     [Header("디버그")]
     [Tooltip("박자마다 콘솔에 로그 출력 (확인 후 끌 것)")]
     [SerializeField] private bool logBeats = false;
@@ -40,8 +47,13 @@ public class Conductor : MonoBehaviour
     public event Action SongStarted;
 
     private AudioSource musicSource;
-    private double songStartDspTime;   // 오디오 파일의 0초가 재생되는 dspTime
+    // 오디오 파일의 0초가 재생되는(곡 중간부터 재생하면 "재생됐을") dspTime. 모든 박자 계산의 기준.
+    private double songStartDspTime;
     private int lastReportedBeat = -1;
+
+    private float baseVolume;
+    private double playbackStartDspTime;   // 실제로 소리가 나기 시작하는 dspTime (페이드인 기준)
+    private bool isFadingIn;
 
     // dspTime - realtimeSinceStartup 의 추정값. 입력 시각(realtime)을 dspTime으로 바꿀 때 쓴다.
     private double dspMinusRealtime;
@@ -74,6 +86,7 @@ public class Conductor : MonoBehaviour
     {
         musicSource = GetComponent<AudioSource>();
         musicSource.playOnAwake = false;
+        baseVolume = musicSource.volume;
     }
 
     private void Start()
@@ -90,11 +103,32 @@ public class Conductor : MonoBehaviour
         // 버그 수정: AudioSource의 Play On Awake가 켜져 있으면 Awake에서 끄기 전에 이미 재생이 시작될 수 있다.
         // 그러면 음악이 예약 시각보다 일찍 나와 박자 계산과 어긋난다 (실측 +393ms). 예약 전에 확실히 정지한다.
         musicSource.Stop();
-        songStartDspTime = AudioSettings.dspTime + scheduleLeadTimeSec;
-        musicSource.PlayScheduled(songStartDspTime);
+
+        // 인트로 대기 줄이기: 파일의 clipStartSec 지점부터 재생한다.
+        // 샘플 단위로 반올림한 값을 다시 초로 바꿔 써서, 실제 재생 위치와 박자 계산이 정확히 같은 값을 보게 한다.
+        int startSample = ClipStartSample();
+        double clipStartSec = (double)startSample / musicSource.clip.frequency;
+        musicSource.timeSamples = startSample;
+
+        playbackStartDspTime = AudioSettings.dspTime + scheduleLeadTimeSec;
+        musicSource.PlayScheduled(playbackStartDspTime);
+        // 파일 0초부터 틀었다면 이때 시작했을 시각 → 박자·판정 계산식은 바꿀 필요가 없다.
+        songStartDspTime = playbackStartDspTime - clipStartSec;
+
+        isFadingIn = startSample > 0 && startFadeInSec > 0f;
+        musicSource.volume = isFadingIn ? 0f : baseVolume;
+
         lastReportedBeat = -1;
         IsPlaying = true;
         SongStarted?.Invoke();
+    }
+
+    private int ClipStartSample()
+    {
+        AudioClip clip = musicSource.clip;
+        double sec = firstBeatOffsetSec + clipStartBeat * SecPerBeat;
+        if (clip == null || sec <= 0) return 0;
+        return Math.Min((int)Math.Round(sec * clip.frequency), clip.samples - 1);
     }
 
     /// <summary>현재 시각을 dspTime 기준으로. 입력 시각과 같은 방식으로 변환하므로 판정과 비교할 때 쓴다.</summary>
@@ -163,6 +197,8 @@ public class Conductor : MonoBehaviour
 
         if (!IsPlaying) return;
 
+        UpdateFadeIn();
+
         // 박자 "계산"은 dspTime 기반이고, Update는 이벤트를 알리는 용도로만 쓴다.
         // 그래서 이벤트는 프레임 단위로 조금 늦게 올 수 있다 → 비주얼 용도로만 사용, 판정에는 쓰지 않는다.
         int currentBeat = (int)Math.Floor(SongPositionBeats);
@@ -179,5 +215,15 @@ public class Conductor : MonoBehaviour
             }
             OnBeat?.Invoke(lastReportedBeat);
         }
+    }
+
+    // 곡 시작 직후 짧게만 볼륨을 올린다. 끝나면 손을 떼서 엔딩 페이드아웃(StageDirector)과 겹치지 않게 한다.
+    private void UpdateFadeIn()
+    {
+        if (!isFadingIn) return;
+        double elapsed = CurrentDspTime - playbackStartDspTime;
+        float t = Mathf.Clamp01((float)(elapsed / startFadeInSec));
+        musicSource.volume = baseVolume * t;
+        if (t >= 1f) isFadingIn = false;
     }
 }

@@ -53,6 +53,36 @@ public class ChartTests
         Assert.That(beats, Is.EqualTo(new[] { 64.0, 65, 66, 67, 67.5, 68, 69, 70, 71, 71.5 }));
     }
 
+    [Test]
+    public void Build_PatternSection_RepeatsHalfBeatPattern()
+    {
+        // "x...x.x." = 마디의 1·3·4박. 2마디 반복.
+        var beats = ChartBuilder.BuildBeats(new[] { new ChartSection("a", 40, 48, "x...x.x.") });
+        Assert.That(beats, Is.EqualTo(new[] { 40.0, 42, 43, 44, 46, 47 }));
+    }
+
+    [Test]
+    public void Build_PatternSection_BurstThenRest()
+    {
+        var beats = ChartBuilder.BuildBeats(new[] { new ChartSection("a", 84, 88, "xx..x.x.") });
+        Assert.That(beats, Is.EqualTo(new[] { 84.0, 84.5, 86, 87 }), "연타(84·84.5) 뒤 85는 쉼");
+    }
+
+    [Test]
+    public void Build_PatternSection_StopsAtEndBeat()
+    {
+        // 패턴이 구간보다 길어도 끝 박자(미포함)에서 멈춘다
+        var beats = ChartBuilder.BuildBeats(new[] { new ChartSection("a", 0, 2, "x.x.x.x.") });
+        Assert.That(beats, Is.EqualTo(new[] { 0.0, 1.0 }));
+    }
+
+    [Test]
+    public void Build_PatternSection_RejectsUnknownCharacters()
+    {
+        Assert.Throws<System.ArgumentException>(() =>
+            ChartBuilder.BuildBeats(new[] { new ChartSection("a", 0, 4, "x-x-") }));
+    }
+
     // ── 검사 ──
 
     [Test]
@@ -85,7 +115,19 @@ public class ChartTests
             Assert.That(ChartValidator.Validate(beats, chart.Text, chart.EndBeat, minGapBeats), Is.Empty);
             Assert.That(beats.Count, Is.EqualTo(78));
             Assert.That(beats[0], Is.EqualTo(0.0));
-            Assert.That(beats[beats.Count - 1], Is.EqualTo(102.0));
+            Assert.That(beats[beats.Count - 1], Is.EqualTo(126.0));
+
+            // 연타(반 박 노트)는 클라이맥스 후반 2번뿐 ("쓴다."·"법은"), 연타 바로 뒤 박은 쉼
+            List<double> halfBeatNotes = beats.FindAll(b => b % 1 != 0);
+            Assert.That(halfBeatNotes, Is.EqualTo(new[] { 84.5, 88.5 }));
+            Assert.That(chart.GetSegments()[beats.IndexOf(84.0)], Does.StartWith("쓴"));
+            foreach (double burst in halfBeatNotes)
+            {
+                Assert.That(beats.Contains(burst + 0.5), Is.False, $"연타 {burst} 바로 뒤 박은 쉼이어야 한다");
+            }
+
+            // 브레이크(56~63, 저음 빠짐)는 노트 2개만
+            Assert.That(beats.FindAll(b => b >= 56 && b < 64).Count, Is.EqualTo(2));
 
             // "그러다"의 '그'가 클라이맥스 첫 박(64)에 와야 한다.
             int climaxNote = beats.IndexOf(64.0);

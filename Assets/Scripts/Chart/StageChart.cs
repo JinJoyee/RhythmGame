@@ -19,7 +19,7 @@ public class StageChart : ScriptableObject
 
     [Header("구간")]
     [Tooltip("스테이지가 끝나는 박자. 이 박자에 음악 페이드아웃 → 결과 화면.")]
-    [SerializeField] private double endBeat = 104;
+    [SerializeField] private double endBeat = 128;   // 곡의 저음이 124~127에 가라앉고 128부터 빠짐
 
     [Tooltip("클라이맥스 시작 박자 (비트 드랍). 박자 숨쉬기 등 연출이 이 구간에서 더 커진다.")]
     [SerializeField] private double climaxStartBeat = 64;
@@ -27,15 +27,19 @@ public class StageChart : ScriptableObject
     [SerializeField] private double climaxEndBeat = 96;
 
     // 노트 수 합계 78 = 글자 수. 박자 64 이전 노트가 정확히 32개여야 "그러다"의 '그'(33번째 글자)가 클라이맥스 첫 박에 온다.
+    // 곡 분석(8분음 단위 킥·스네어 어택, 저음 세기)에 맞춘 배치. 패턴 한 칸 = 반 박.
     [Tooltip("노트 생성 규칙. 기본값은 CLAUDE.md의 스테이지 1 구간.")]
     [SerializeField] private List<ChartSection> sections = new List<ChartSection>
     {
-        new ChartSection("그루브 도입 (4박마다)", 0, 16, 4f),                                              //  4개
-        new ChartSection("그루브 (2박마다)", 16, 56, 2f),                                                   // 20개
-        new ChartSection("빌드업 (매 박)", 56, 64, 1f),                                                     //  8개 → 여기까지 32
-        new ChartSection("클라이맥스 (매 박 + 4번째 박 연타)", 64, 96, 1f, addBurst: true, burstBeatInBar: 3), // 40개
-        new ChartSection("마무리 (매 박)", 96, 100, 1f),                                                    //  4개
-        new ChartSection("마무리 (2박마다)", 100, 104, 2f),                                                 //  2개 → 합계 78
+        new ChartSection("그루브 A (2박마다)", 0, 32, 2f),                              // 16개 마감은 내일 아침이다. 한 줄 쓰고 지운다.
+        new ChartSection("작은 브레이크 (4박마다, 저음 빠짐)", 32, 40, 4f),             //  2개 또 한
+        new ChartSection("그루브 B (마디 1·3·4박, 스네어 진입)", 40, 56, "x...x.x."),  // 12개 줄 쓰고 지운다. 창밖은 아직 어
+        new ChartSection("브레이크 (4박마다, 저음 빠짐)", 56, 64, 4f),                  //  2개 둡다. → 여기까지 32
+        new ChartSection("클라이맥스 (매 박)", 64, 80, 1f),                             // 16개 그러다 갑자기 손이 빨라진다. 생각할 틈
+        new ChartSection("클라이맥스 (4번째 박 쉼)", 80, 84, "x.x.x..."),               //  3개 도 없이
+        new ChartSection("클라이맥스 후반 (1박 연타 + 쉼)", 84, 92, "xx..x.x."),        //  8개 쓴다.(연타) 맞춤 법은(연타) 나중
+        new ChartSection("클라이맥스 끝 (4번째 박 쉼)", 92, 96, "x.x.x..."),           //  3개 에 보자.
+        new ChartSection("마무리 (2박마다)", 96, 128, 2f),                              // 16개 저장. 일단 자자. 고치는 건 내일의 나에게. → 합계 78
     };
 
     [Header("노트 (생성 결과)")]

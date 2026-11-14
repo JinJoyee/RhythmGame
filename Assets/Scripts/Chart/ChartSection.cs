@@ -28,12 +28,18 @@ public struct ChartSection
     [Range(0, 3)]
     [SerializeField] private int burstBeatInBar;
 
+    [Tooltip("반 박 단위 리듬 패턴 ('x' = 노트, '.' = 쉼). 구간 시작부터 끝까지 반복된다.\n" +
+             "채우면 간격·연타 설정 대신 이 패턴을 쓴다. 예) \"x...x.x.\" = 마디의 1·3·4박, \"xx..x.x.\" = 1박 연타 + 3·4박")]
+    [SerializeField] private string pattern;
+
     public string Label => label;
     public int StartBeat => startBeat;
     public int EndBeat => endBeat;
     public float IntervalBeats => intervalBeats;
     public bool AddBurst => addBurst;
     public int BurstBeatInBar => burstBeatInBar;
+    public string Pattern => pattern;
+    public bool HasPattern => !string.IsNullOrEmpty(pattern);
 
     public ChartSection(string label, int startBeat, int endBeat, float intervalBeats,
                         bool addBurst = false, int burstBeatInBar = 3)
@@ -44,5 +50,13 @@ public struct ChartSection
         this.intervalBeats = intervalBeats;
         this.addBurst = addBurst;
         this.burstBeatInBar = burstBeatInBar;
+        pattern = null;
+    }
+
+    /// <summary>반 박 단위 패턴 구간. 예) new ChartSection("그루브 B", 40, 56, "x...x.x.")</summary>
+    public ChartSection(string label, int startBeat, int endBeat, string pattern)
+        : this(label, startBeat, endBeat, 0.5f)
+    {
+        this.pattern = pattern;
     }
 }

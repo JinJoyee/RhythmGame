@@ -15,6 +15,12 @@ public static class ChartBuilder
         var beats = new List<double>();
         foreach (ChartSection section in sections)
         {
+            if (section.HasPattern)
+            {
+                AddPatternBeats(section, beats);
+                continue;
+            }
+
             if (section.IntervalBeats <= 0)
             {
                 throw new ArgumentException($"구간 '{section.Label}'의 간격은 0보다 커야 합니다.");
@@ -36,5 +42,26 @@ public static class ChartBuilder
         }
         beats.Sort();
         return beats;
+    }
+
+    /// <summary>패턴 한 칸 = 반 박. 구간 시작부터 패턴을 반복해서 'x' 칸마다 노트를 넣는다.</summary>
+    private static void AddPatternBeats(ChartSection section, List<double> beats)
+    {
+        const double StepBeats = 0.5;
+        string pattern = section.Pattern;
+        foreach (char c in pattern)
+        {
+            if (c != 'x' && c != '.')
+            {
+                throw new ArgumentException($"구간 '{section.Label}'의 패턴 '{pattern}'에 'x'·'.' 이외의 문자가 있습니다.");
+            }
+        }
+
+        for (int i = 0; ; i++)
+        {
+            double beat = section.StartBeat + i * StepBeats;   // 0.5는 이진수로 정확해서 오차 없음
+            if (beat >= section.EndBeat) break;
+            if (pattern[i % pattern.Length] == 'x') beats.Add(beat);
+        }
     }
 }
