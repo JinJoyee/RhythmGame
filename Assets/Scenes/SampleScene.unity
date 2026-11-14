@@ -2312,10 +2312,10 @@ MonoBehaviour:
   conductor: {fileID: 1758975458}
   levelCutoffsHz:
   - 22000
-  - 4000
-  - 1800
-  - 900
-  - 700
+  - 6000
+  - 3800
+  - 2400
+  - 1500
   hitsToRecover: 2
   muffleSec: 0.15
   recoverSec: 0.4
