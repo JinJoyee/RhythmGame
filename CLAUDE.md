@@ -74,8 +74,9 @@
 - 색감: 깊은 남색·보라 베이스. Hit는 따뜻한 주황빛 포인트 + 짧은 스케일 펄스.
 - Miss는 붉은 경고 대신 화면이 살짝 어두워지는(dim) 효과.
 - 이펙트는 최소한으로. 판정 순간의 명확한 피드백이 우선.
-- 한글 폰트: TextMeshPro Dynamic 폰트 에셋으로 시작. 글이 확정됐으므로 데모 후 Static 에셋도 검토
-  (단, 오타 글자도 화면에 나오므로 Static으로 가면 오타 후보 글자까지 포함해야 한다).
+- 한글 폰트: D2Coding, TextMeshPro Dynamic 폰트 에셋(`Assets/Fonts/D2Coding SDF.asset`)으로 시작.
+  데모 빌드 전에 Static 에셋으로 바꾼다 (일요일 일정 참고. 오타 글자도 화면에 나오므로 오타 후보 글자까지 포함해야 한다).
+- TMP Settings의 Modern Hangul Line Breaking Rules를 켜 둔다 (한글을 띄어쓰기 단위로 줄바꿈).
 
 ### 음악
 - BGM: "Chillhop Night Drive – Moody Lofi Groove" (DesiFreeMusic, Pixabay License)
@@ -104,6 +105,12 @@
   - 금: 차트 데이터, 노트 판정 진행, 입력·판정 연결
   - 토: 화면·타이핑 표시, 오타 생성(모음·받침 하나 바꾸기, 순수 C# + 테스트), 박자 표시, 타자음·피드백, 로우패스
   - 일: 스테이지 흐름, 결과 화면(친 글 vs 원래 글, 틀린 글자 색 표시), 플레이테스트, Windows 빌드
+    - 데모는 Windows 빌드 파일을 익명으로 공유한다.
+    - Player Settings: Company Name `JJ`, Product Name `DawnTypewriter` (앞으로도 계속 쓸 이름)
+    - 빌드 전에 D2Coding 폰트 에셋을 Dynamic에서 Static으로 바꾼다 (Dynamic은 새 글자가 쓰일 때마다 아틀라스가 바뀌어 git 변경으로 계속 잡힘).
+      글에 쓰인 글자 + 오타 후보 글자만 담는다.
+    - 빌드 후 zip에 넣기 전에 `..._BurstDebugInformation_DoNotShip` 폴더는 제외한다.
+    - 게임 안 크레딧에는 음원 출처(Chillhop Night Drive by DesiFreeMusic via Pixabay, AI 생성 음원)만 넣고 실명은 넣지 않는다.
   - 밀리면 줄일 순서: 커서 카운트다운 → 먹먹함 단계 단순화 → Hit 펄스
 - 데모 이후: 판정·싱크 튜닝, QA 문서.
 
