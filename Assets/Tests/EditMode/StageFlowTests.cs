@@ -11,7 +11,7 @@ using UnityEditor;
 public class StageFlowTests
 {
     private const string ChartPath = "Assets/Settings/Stage1Chart.asset";
-    private const double Bpm = 92;
+    private const double Bpm = 91.36;   // 씬 Conductor 값과 같게 (11/14 재측정)
     private const double SecPerBeat = 60.0 / Bpm;
     private const double HitWindowMs = 80;
     private const double ConsiderWindowMs = 150;

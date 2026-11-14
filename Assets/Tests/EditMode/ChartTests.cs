@@ -80,8 +80,8 @@ public class ChartTests
         {
             List<double> beats = chart.BuildNotesFromSections();
 
-            // 판정 대상 창 ±150ms가 겹치지 않으려면 노트 간격 > 300ms. 92BPM 기준 박 단위로 환산.
-            double minGapBeats = 0.300 / (60.0 / 92.0);
+            // 판정 대상 창 ±150ms가 겹치지 않으려면 노트 간격 > 300ms. 곡 BPM(91.36) 기준 박 단위로 환산.
+            double minGapBeats = 0.300 / (60.0 / 91.36);
             Assert.That(ChartValidator.Validate(beats, chart.Text, chart.EndBeat, minGapBeats), Is.Empty);
             Assert.That(beats.Count, Is.EqualTo(78));
             Assert.That(beats[0], Is.EqualTo(0.0));
