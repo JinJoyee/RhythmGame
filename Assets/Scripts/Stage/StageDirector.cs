@@ -16,6 +16,8 @@ public class StageDirector : MonoBehaviour
     [Tooltip("페이드아웃할 음악 (Conductor의 AudioSource)")]
     [SerializeField] private AudioSource music;
     [SerializeField] private ResultScreen resultScreen;
+    [Tooltip("결과 화면에 넘길 문서 상태(오타·빈칸)를 가진 타이핑 화면")]
+    [SerializeField] private TypewriterView typewriterView;
 
     [Header("'저장됨' 표시")]
     [SerializeField] private CanvasGroup saveIndicator;
@@ -141,8 +143,7 @@ public class StageDirector : MonoBehaviour
             NoteTracker tracker = stage.Tracker;
             int hit = tracker != null ? tracker.HitCount : 0;
             int miss = tracker != null ? tracker.MissCount : 0;
-            int total = stage.Chart.NoteBeats.Count;
-            resultScreen.Show(hit, miss, total);
+            resultScreen.Show(hit, miss, typewriterView.Document);
         }
     }
 

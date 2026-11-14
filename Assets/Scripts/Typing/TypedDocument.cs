@@ -58,6 +58,17 @@ public class TypedDocument
 
     public TypedState GetState(int noteIndex) => states[noteIndex];
 
+    /// <summary>해당 상태인 노트 수 (결과 화면용).</summary>
+    public int CountState(TypedState state)
+    {
+        int count = 0;
+        foreach (TypedState s in states)
+        {
+            if (s == state) count++;
+        }
+        return count;
+    }
+
     /// <summary>노트 글자(원래 글자).</summary>
     public char GetOriginalChar(int noteIndex) => segments[noteIndex][typeableOffsets[noteIndex]];
 
@@ -130,6 +141,42 @@ public class TypedDocument
             }
         }
         // 노트가 0개인 글(입력할 글자 없음)은 원문을 그대로 쓴다.
+        return segments.Count == 0 ? OriginalText : sb.ToString();
+    }
+
+    /// <summary>
+    /// 결과 화면용 "내가 친 글". 전체 글을 보여주고 틀린 글자를 색으로 표시한다.
+    /// - 오타: 오타 글자를 typoColor로
+    /// - 빈칸(그리고 판정 안 된 노트): 글자는 투명, 그 자리에 blankColor 밑줄 → 폭이 그대로라 원래 글과 줄바꿈이 같고 정답은 안 보인다
+    /// </summary>
+    public string BuildResultText(string typoColorHex, string blankColorHex)
+    {
+        var sb = new StringBuilder(OriginalText.Length + 64);
+        for (int i = 0; i < segments.Count; i++)
+        {
+            string seg = segments[i];
+            int at = typeableOffsets[i];
+            switch (states[i])
+            {
+                case TypedState.Correct:
+                    sb.Append(seg);
+                    break;
+                case TypedState.Typo:
+                    sb.Append(seg, 0, at)
+                      .Append("<color=").Append(typoColorHex).Append('>')
+                      .Append(typoChars[i])
+                      .Append("</color>")
+                      .Append(seg, at + 1, seg.Length - at - 1);
+                    break;
+                default:   // Blank, Pending
+                    sb.Append(seg, 0, at)
+                      .Append("<u color=").Append(blankColorHex).Append("><color=#00000000>")
+                      .Append(seg[at])
+                      .Append("</color></u>")
+                      .Append(seg, at + 1, seg.Length - at - 1);
+                    break;
+            }
+        }
         return segments.Count == 0 ? OriginalText : sb.ToString();
     }
 

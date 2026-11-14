@@ -134,6 +134,41 @@ public class TypedDocumentTests
         Assert.AreEqual("아.", doc.BuildRichText(Typo, Guide));
     }
 
+    private const string Blank = "#AAAAAA";
+
+    [Test]
+    public void 결과_글은_오타는_색_빈칸은_투명_글자에_밑줄로_표시한다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkCorrect(0);
+        doc.MarkTypo(1, '빅');
+        doc.MarkBlank(2);
+        doc.MarkCorrect(3);
+        Assert.AreEqual(
+            "새<color=#777777>빅</color> <u color=#AAAAAA><color=#00000000>세</color></u> 시.",
+            doc.BuildResultText(Typo, Blank));
+    }
+
+    [Test]
+    public void 결과_글에서_판정_안_된_노트는_빈칸으로_표시한다()
+    {
+        var doc = new TypedDocument("아.");
+        Assert.AreEqual("<u color=#AAAAAA><color=#00000000>아</color></u>.", doc.BuildResultText(Typo, Blank));
+    }
+
+    [Test]
+    public void 상태별_노트_수를_센다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkCorrect(0);
+        doc.MarkTypo(1, '빅');
+        doc.MarkBlank(2);
+        Assert.AreEqual(1, doc.CountState(TypedState.Correct));
+        Assert.AreEqual(1, doc.CountState(TypedState.Typo));
+        Assert.AreEqual(1, doc.CountState(TypedState.Blank));
+        Assert.AreEqual(1, doc.CountState(TypedState.Pending));
+    }
+
     [Test]
     public void 스테이지1_글_전체를_치면_전체가_보인다()
     {
