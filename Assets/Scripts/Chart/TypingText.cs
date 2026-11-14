@@ -55,4 +55,30 @@ public static class TypingText
         // 글 전체에 입력할 글자가 하나도 없으면 조각도 없다 (노트 0개).
         return segments;
     }
+
+    // 문장을 끝내는 부호. 쉼표·따옴표 등은 문장 끝이 아님.
+    private const string SentenceEndMarks = ".!?…";
+
+    /// <summary>
+    /// 이 조각이 문장을 끝내는지 = 뒤쪽 공백을 뺀 마지막 글자가 마침표·느낌표·물음표·말줄임표인지.
+    /// 예) "다. " → true, "벽 " → false
+    /// </summary>
+    public static bool EndsSentence(string segment)
+    {
+        if (string.IsNullOrEmpty(segment)) return false;
+        string trimmed = segment.TrimEnd();
+        return trimmed.Length > 0 && SentenceEndMarks.IndexOf(trimmed[trimmed.Length - 1]) >= 0;
+    }
+
+    /// <summary>문장 끝 부호가 함께 찍히는 노트 번호들 (0부터, 오름차순). 문장 끝 연출용.</summary>
+    public static List<int> FindSentenceEndNotes(string text)
+    {
+        var result = new List<int>();
+        List<string> segments = SplitIntoSegments(text);
+        for (int i = 0; i < segments.Count; i++)
+        {
+            if (EndsSentence(segments[i])) result.Add(i);
+        }
+        return result;
+    }
 }

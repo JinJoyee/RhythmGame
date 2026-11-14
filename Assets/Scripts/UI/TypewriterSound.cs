@@ -91,7 +91,8 @@ public class TypewriterSound : MonoBehaviour
     }
 
     // 최대 음량 대비 threshold를 처음 넘는 지점(초)에서 preRoll만큼 앞. 분석할 수 없으면 0.
-    private static float FindOnsetSec(AudioClip clip, float threshold, float preRollSec)
+    // SentenceBell(문장 끝 "띵")도 같은 방법으로 앞 무음을 건너뛴다.
+    public static float FindOnsetSec(AudioClip clip, float threshold, float preRollSec)
     {
         if (clip == null) return 0f;
         var data = new float[clip.samples * clip.channels];

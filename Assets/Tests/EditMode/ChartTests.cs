@@ -37,6 +37,38 @@ public class ChartTests
         Assert.That(string.Concat(TypingText.SplitIntoSegments(text)), Is.EqualTo(text), "글자가 빠지거나 중복되면 안 된다");
     }
 
+    // ── 문장 끝 (⑨ "띵") ──
+
+    [TestCase("다.", true)]
+    [TestCase("다. ", true)]
+    [TestCase("요?\n", true)]
+    [TestCase("아!", true)]
+    [TestCase("데…", true)]
+    [TestCase("벽 ", false)]
+    [TestCase("시,", false)]
+    [TestCase("", false)]
+    [TestCase(null, false)]
+    public void EndsSentence_OnlySentenceEndMarks(string segment, bool expected)
+    {
+        Assert.That(TypingText.EndsSentence(segment), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void SentenceEndNotes_Stage1_MatchDesign()
+    {
+        // CLAUDE.md "마침표가 찍히는 노트" 목록과 같아야 한다 (글을 고치면 같이 갱신)
+        var chart = ScriptableObject.CreateInstance<StageChart>();
+        Assert.That(TypingText.FindSentenceEndNotes(chart.Text),
+            Is.EqualTo(new[] { 8, 15, 23, 31, 43, 52, 61, 63, 67, 77 }));
+        Object.DestroyImmediate(chart);
+    }
+
+    [Test]
+    public void SentenceEndNotes_NoTypeableText_Empty()
+    {
+        Assert.That(TypingText.FindSentenceEndNotes("..."), Is.Empty);
+    }
+
     // ── 구간 → 노트 ──
 
     [Test]
