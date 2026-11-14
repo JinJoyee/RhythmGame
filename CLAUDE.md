@@ -36,7 +36,12 @@
 
 ### 박자 / 오디오 싱크
 - 박자 계산은 `AudioSettings.dspTime` 기준. `Time.time`이나 `Update` 프레임 기준으로 박자를 세지 않는다.
-- 오디오 레이턴시 보정은 Conductor의 `audioLatencyMs`.
+- 오디오 레이턴시 보정은 Conductor의 `audioLatencyMs`. 현재 0 (미보정, 데모 이후 튜닝).
+- 커서·엔딩 등 화면 쪽 박자는 `conductor.GetBeatAtDspTime(conductor.CurrentDspTime)`으로 잰다
+  (판정과 같은 시계 → 꽉 차는 순간 = 판정 목표 시각. `SongPositionBeats`는 dspTime 계단 갱신이라 화면용으로 쓰지 않음).
+- Project Settings > Audio의 DSP Buffer Size = Best latency(256). 노트북 등에서 지직거리면 Good latency(512)로.
+  (Unity 6에서 드롭다운 값은 AudioManager.asset의 `m_RequestedDSPBufferSize` 필드)
+- 씬의 `Metronome` 오브젝트는 비활성화해 둠. 레이턴시 보정·오프셋 측정 때 다시 켠다 (지우지 말 것).
 
 ### 판정
 - 입력 시점과 목표 박자 사이의 **오차(ms)를 먼저 계산**하고, 그 위에 등급 기준(임계치)을 얹는 구조.
@@ -58,13 +63,26 @@
   연속 Hit N회마다 한 단계 회복. 단계별 컷오프 값과 N은 설정으로 둔다.
 
 ### 결과 화면
-- 정확도(Hit / 전체), Hit·Miss 수.
+- 정확도(Hit / 전체), Hit·Miss 수. Miss는 오타·빈칸으로 나눠 표시.
 - 내가 친 글(오타·빈칸 포함)과 원래 글을 위아래로 같이 보여준다. 틀린 글자는 색으로 표시 (오타와 빈칸은 다른 색).
+  - 오타: 장밋빛 글자 (주황은 Hit 색이라 피함)
+  - 빈칸: 원래 글자를 투명하게 두고 파란 밑줄만 → 폭이 그대로라 원래 글과 줄바꿈이 같고, 정답은 안 보인다
+
+### 오타 생성기 (`TypoGenerator`)
+- 비슷한 모음끼리(ㅏ↔ㅓ, ㅗ↔ㅜ, ㅐ↔ㅔ…) 또는 헷갈리기 쉬운 받침으로(ㄹ→ㅇ, ㄴ↔ㅇ, ㅁ↔ㄴ…, 빠뜨림·하나 더 침) 하나만 바꾼다.
+- 결정성: System.Random 대신 노트 번호+글자로 계산하는 자체 해시 (런타임·버전이 달라도 같은 결과).
+- 스테이지 1 오타 78개는 회귀 테스트에 고정값으로 박혀 있다. 해시·후보 표·글을 고쳐 값이 바뀌면 의도한 변경인지 확인 후 갱신.
+- `GetAllCandidates(text)`: Static 폰트 에셋에 넣을 오타 후보 글자 목록 (스테이지 1 = 186자).
+
+### 타자음
+- `Assets/Audio/TypeKey.mp3`를 Hit일 때만 재생. 입력 → 판정 → 재생이 한 호출 흐름 안에서 바로 이어진다.
+- 파일 앞 무음(약 57ms)을 자동으로 건너뛴다. 그래도 늦게 들리면 `TypewriterSound` Inspector의 Pre Roll Ms를 낮춘다.
 
 ### 박자 표시
 - 커서가 박에 맞춰 깜빡인다.
 - 카운트인: 첫 노트 전 2마디(박자 -8 ~ -1) 동안 커서가 박마다 또렷하게 깜빡인다.
 - 다음 칠 글자 자리에 회색 가이드 글자를 보여주고, 노트 1박 전부터 커서가 차오른다(카운트다운).
+  커서는 가이드 글자 칸을 덮는 블록 커서로 텍스트 뒤에 그린다 (한글은 글자 간격이 거의 없어 세로 막대는 앞 글자와 겹침).
   차오르는 시간 = min(1박, 앞·뒤 노트 간격) → 반 박 연타는 반 박씩 두 번 빠르게 차오른다.
 - 타이핑은 처음부터 전체 글을 넣어 두고 보이는 글자 수(maxVisibleCharacters)만 늘린다 → 줄바꿈 위치 고정.
 
@@ -72,6 +90,7 @@
 - 엔딩(박자 104)은 입력과 상관없이 박자 기준으로 진행한다. 아무것도 안 눌러도 모니터가 꺼지고 결과 화면이 나와야 한다.
 - 흐름: "저장." → 화면에 '저장됨' 표시 → "일단 자자." → 화면이 어두워짐 → 마지막 글자(박자 102) →
   박자 104에 모니터가 꺼지며 음악 페이드아웃(약 2초) → 결과 화면.
+- '저장됨'은 모니터 오른쪽 아래에 나타나 계속 남는다. 모니터 꺼짐은 브라운관처럼 세로로 접힌 뒤 가로로 사라진다.
 
 ### 연출
 - 연출 큐: "몇 번째 노트가 판정되면 무슨 연출"을 `StageChart`에 데이터로 둔다.
@@ -125,8 +144,9 @@
 
 - 11/15(일): 스테이지 1개 데모. 판정 → 타이핑 → 먹먹한 음악 → 결과 화면까지.
   - 금: 차트 데이터, 노트 판정 진행, 입력·판정 연결
-  - 토 (완료): 화면 배치, 타이핑 표시, 박자 표시(카운트인·가이드·카운트다운)
-  - 토 (남은 시간): ① 엔딩 흐름 + 연출 큐 → ② 결과 화면 → ③ 오타 생성기 → ④ 타자음
+  - 토 (완료): 화면 배치, 타이핑 표시, 박자 표시(카운트인·가이드·카운트다운),
+    ① 엔딩 흐름 + 연출 큐, ② 결과 화면, ③ 오타 생성기, ④ 타자음, 오디오 버퍼 Best latency
+  - **다음 작업: ⑤ 로우패스 먹먹함부터**
   - 일 오전: ⑤ 로우패스 먹먹함 → ⑥ 밤→새벽 배경 → ⑦ Hit 피드백 → ⑧ 클라이맥스 맥동
   - 일 오후: ⑨ Miss dim → ⑩ "지운다" 효과. 오후가 시작되면 남은 연출은 멈추고 플레이테스트, Windows 빌드로.
     - 데모는 Windows 빌드 파일을 익명으로 공유한다.
@@ -139,6 +159,20 @@
 - 데모 이후: 판정·싱크 튜닝, QA 문서.
 
 스트레치 골(핵심 완성 후에만): 판정 3단계, 보류 규칙, 게임 창 이동 연출(SetWindowPos), 추가 스테이지
+
+## 현재 구조 (2026-11-14 기준)
+
+- 순수 C# (asmdef, EditMode 테스트 92개):
+  - `RhythmGame.Judgement`: Judge, NoteTracker, JudgementSettings
+  - `RhythmGame.Chart`: StageChart(+StageCue 연출 큐), ChartSection, ChartBuilder, ChartValidator, TypingText
+  - `RhythmGame.Typing`: TypedDocument(문서 상태·가이드·결과 글), CursorTiming(카운트인·카운트다운), TypoGenerator
+  - `RhythmGame.Direction`: StageCueRunner(큐 실행), EndingTimeline(박자 기준 엔딩)
+- MonoBehaviour: Conductor, Metronome, ConfirmInput, StageController, StageDirector(연출 큐·엔딩),
+  TypewriterView, TypewriterCursor, TypewriterSound, ResultScreen
+- 데이터: 차트 `Assets/Settings/Stage1Chart.asset`, 판정 설정 `Assets/Settings/JudgementSettings.asset`
+- 씬 `SampleScene` Hierarchy:
+  - 루트: Main Camera, Global Light 2D, Conductor, ConfirmInput, Metronome(비활성), StageController, StageDirector, TypewriterSound
+  - Canvas: Background / Monitor > Screen > Content(Cursor, DocumentText, SaveIndicator) / MonitorStand / Dimmer / ResultPanel
 
 ## 코드 규칙
 
@@ -154,14 +188,29 @@
 - 버그를 발견하거나 고칠 때 재현 조건과 원인을 짧게 남겨 줄 것 (버그 리포트 작성에 사용).
 - 가능하면 판정 로직에 Unity Test Framework 테스트를 붙인다.
 
+### 발견·수정한 버그 (QA 문서용)
+- TypedDocument: 마지막 노트 뒤에 또 기록하면 IndexOutOfRange → 순서 검사가 "노트 수"를 통과시킴. 범위 검사 추가 (테스트로 발견)
+- EndingTimeline: 정확히 종료 시점인데 Ending으로 나옴 → 박자→초 변환 부동소수점(2.5→2.4999999). 경계 여유값 추가 (테스트로 발견)
+- TMP 한글 줄바꿈: 단어 중간에서 줄이 바뀜 → TMP가 한글을 CJK로 취급. Modern Hangul Line Breaking Rules 켬
+- 커서가 앞 글자와 겹침 → 한글 글자 간격이 거의 없음. 블록 커서로 변경
+- 타자음이 늦게 들림 → MP3 앞 무음 57ms + DSP 버퍼 1024. 무음 자동 건너뛰기 + 버퍼 256
+- (이전) Play On Awake로 음악이 393ms 일찍 재생 → StartSong에서 예약 전에 Stop
+
 ## Unity MCP 사용 규칙
 
 - MCP를 쓰려면 Unity 에디터가 켜져 있고 MCP 서버(MCP for Unity, `.mcp.json`의 `http://127.0.0.1:8080/mcp`)가 실행 중이어야 한다.
 - 씬이나 에셋을 바꾸기 전에 무엇을 바꿀지 먼저 말한다.
 - 오브젝트나 에셋 삭제는 반드시 확인받고 한다.
 - 씬 작업이 끝나면 씬을 저장하고, 바뀐 내용을 요약한다.
+- 플레이 모드 실행은 개발자가 직접 한다 (MCP로 Play 하지 않음). 대신 확인할 항목을 정리해 준다.
+- 화면 확인: Screen Space-Overlay 캔버스는 MCP 스크린샷에 안 찍힌다. 캔버스를 잠깐 Screen Space-Camera로 바꿔
+  RenderTexture로 렌더링 → `Temp/Captures/`에 PNG 저장 → 원래대로 되돌리는 방식으로 확인한다.
+- 새 SerializeField 기본값을 바꿔도 씬에 이미 저장된 값은 안 바뀐다. 필요하면 씬 값도 같이 맞춘다.
 
 ## Git
 
 - 기능 단위로 작게 커밋. 커밋 메시지는 한국어로 "무엇을 했는지" 한 줄.
 - 커밋·푸시는 내가 요청할 때만 한다.
+- 씬 파일(`SampleScene.unity`)은 기능별로 쪼개기 어려우므로 씬 변경은 별도 커밋으로 묶는다.
+- `Assets/Fonts/D2Coding SDF.asset`(Dynamic 아틀라스 변경)과 줄바꿈만 바뀐 ProjectSettings 파일
+  (EditorBuildSettings, ShaderGraphSettings)은 커밋하지 않는다.
