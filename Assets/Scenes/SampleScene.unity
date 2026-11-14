@@ -977,6 +977,7 @@ GameObject:
   - component: {fileID: 409558716}
   - component: {fileID: 409558715}
   - component: {fileID: 409558717}
+  - component: {fileID: 409558718}
   m_Layer: 0
   m_Name: StageDirector
   m_TagString: Untagged
@@ -1058,6 +1059,32 @@ MonoBehaviour:
   threshold: 0.35
   contrast: 1.5
   releaseHalfLifeSec: 0.08
+--- !u!114 &409558718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409558714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e39e6f679e306354596254eea503c677, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HitFeedback
+  stage: {fileID: 1026340678}
+  conductor: {fileID: 1758975458}
+  view: {fileID: 1357578629}
+  popHeight: 0.25
+  popScale: 0.3
+  hitColor: {r: 1, g: 0.62, b: 0.3, a: 1}
+  popDurationSec: 0.22
+  colorDurationSec: 0.45
+  popPower: 2
+  shakeTarget: {fileID: 76589638}
+  shakeAmplitude: 3
+  shakeDurationSec: 0.1
+  shakeFrequencyHz: 30
+  climaxMultiplier: 1.6
 --- !u!1 &501693635
 GameObject:
   m_ObjectHideFlags: 0
