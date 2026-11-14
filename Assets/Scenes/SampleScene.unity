@@ -287,6 +287,10 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 4
     m_NumAlphaKeys: 2
+  beatBreathing: {fileID: 409558717}
+  breathLightColor: {r: 1, g: 0.85, b: 0.75, a: 1}
+  normalBrighten: 0.04
+  climaxBrighten: 0.12
 --- !u!1 &76589637
 GameObject:
   m_ObjectHideFlags: 0
@@ -972,6 +976,7 @@ GameObject:
   m_Component:
   - component: {fileID: 409558716}
   - component: {fileID: 409558715}
+  - component: {fileID: 409558717}
   m_Layer: 0
   m_Name: StageDirector
   m_TagString: Untagged
@@ -1024,6 +1029,35 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &409558717
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409558714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 670b99d4043885243b230dae72dfc623, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BeatBreathing
+  conductor: {fileID: 1758975458}
+  stage: {fileID: 1026340678}
+  mode: 1
+  targets:
+  - rect: {fileID: 76589638}
+    normalScale: 0.015
+    climaxScale: 0.04
+  startBeat: -8
+  decayBeats: 0.5
+  decayPower: 2
+  music: {fileID: 1758975459}
+  lowCutHz: 30
+  highCutHz: 150
+  responseGain: 1
+  threshold: 0.35
+  contrast: 1.5
+  releaseHalfLifeSec: 0.08
 --- !u!1 &501693635
 GameObject:
   m_ObjectHideFlags: 0
