@@ -61,8 +61,8 @@ public class TypewriterView : MonoBehaviour
         }
         else if (judgement.WasPressed)
         {
-            // TODO(오타 생성기): 모음·받침 하나 바꾼 글자로 교체. 지금은 원래 글자를 흐린 색으로 찍는다.
-            document.MarkTypo(index, document.GetOriginalChar(index));
+            // 모음·받침 하나만 바꾼 오타 (같은 노트는 항상 같은 오타)
+            document.MarkTypo(index, TypoGenerator.Generate(document.GetOriginalChar(index), index));
         }
         else
         {
