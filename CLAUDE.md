@@ -108,12 +108,15 @@
 - 연출 큐: "몇 번째 노트가 판정되면 무슨 연출"을 `StageChart`에 데이터로 둔다.
   Hit든 Miss든(안 누르고 지나간 노트 포함) 노트가 판정되면 실행한다 → 해당 글자를 놓쳐도 연출은 나온다.
 - 연출 값(색·세기·길이)은 씬의 연출 컴포넌트 Inspector에, 박자에 묶인 값(클라이맥스 구간 등)은 차트 쪽에 둔다.
-- 연출 목록 (우선순위 순):
-  - 밤→새벽 배경: 곡 진행에 따라 배경이 짙은 남색에서 동트는 색으로 천천히 바뀜 (Gradient)
-  - Hit 피드백: 주황 포인트 + 글자가 살짝 튀어오름 (한 효과로 합침). 클라이맥스에서 더 크게.
-  - 클라이맥스(박자 64 ~ 95): 배경이 박자에 맞춰 맥동, 모니터 빛 밝아짐
-  - Miss dim: 화면이 순간 살짝 어두워졌다 돌아옴 ("자자" 어두워짐은 엔딩까지 유지)
-  - "지운다"(노트 #15, #23): 앞의 "한 줄 쓰고"에 취소선 + 짧은 지직거림
+- 연출 목록 (우선순위 순). 11/14 플레이테스트 후 개편: "밋밋하고 재미없다 — 손맛 부족 + 차트가 음악을 안 따라감"
+  - (완료) 밤→새벽 배경: 곡 진행에 따라 배경이 짙은 남색에서 동트는 색으로 천천히 바뀜 (Gradient)
+  - (완료) ⑦ 화면 숨쉬기: 모니터(크기)와 배경(밝기)이 음악 저음 세기에 맞춰 살짝 커졌다 돌아옴(소리 반응). 입력과 상관없이 음악에 맞춰 화면이 살아있게.
+    클라이맥스(박자 64 ~ 95)에선 더 크게. (기존 "클라이맥스 맥동"을 대체)
+  - ⑧ Hit 손맛: 글자 튀어오름 + 미세한 화면 흔들림 + 타자음 음높이 살짝 랜덤 + 주황 포인트 (기존 Hit 피드백 확장)
+  - ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`) + 짧은 빛 번쩍
+  - ⑩ 콤보 표시: 연속 Hit 수를 작게 표시. 콤보가 커질수록 모니터 빛이 강해짐
+  - ⑪ 차트 다듬기: 인트로 대기 시간 줄이는 방법, 노트를 곡의 실제 킥·스네어 위치에 맞추는 방법을 먼저 제안 → 상의 후 적용
+  - 뺌: Miss dim, "지운다"(취소선 + 지직거림)
 
 ### 규칙
 - 이번 스테이지: 연타(반 박 간격 2회 입력)만, 클라이맥스에서 사용.
@@ -149,8 +152,8 @@
 - 마무리 박자 96 ~ 99 매 박 (4개) + 100 ~ 103 2박마다 (2개): 속도를 늦추며 "…내일의 나에게." 완성
 - 노트 합계 78 = 글자 수
 - 끝 박자 104 (≈ 1:29.3): 모니터 꺼짐 + 음악 페이드아웃(약 2초) → 결과 화면
-- 연출이 걸리는 노트: "지운다" #13~15(박자 34~38), #21~23(50~54) / "그러다" #32(64) /
-  "저장." #62~63(88~89) / "일단 자자." #64~67(90~92) / 마지막 글자 #77(102)
+- 연출이 걸리는 노트: "그러다" #32(64) / "저장." #62~63(88~89) / "일단 자자." #64~67(90~92) / 마지막 글자 #77(102)
+- 마침표가 찍히는 노트 (문장 끝 연출): #8, 15, 23, 31, 43, 52, 61, 63, 67, 77
 
 ## 일정
 
@@ -158,10 +161,14 @@
   - 금: 차트 데이터, 노트 판정 진행, 입력·판정 연결
   - 토 (완료): 화면 배치, 타이핑 표시, 박자 표시(카운트인·가이드·카운트다운),
     ① 엔딩 흐름 + 연출 큐, ② 결과 화면, ③ 오타 생성기, ④ 타자음, 오디오 버퍼 Best latency
-  - 일 (완료): ⑤ 로우패스 먹먹함 (이후 약하게 조정), ⑥ 밤→새벽 배경
-  - **다음 작업: ⑦ Hit 피드백부터**
-  - 일 오전: ⑤ 로우패스 먹먹함 → ⑥ 밤→새벽 배경 → ⑦ Hit 피드백 → ⑧ 클라이맥스 맥동
-  - 일 오후: ⑨ Miss dim → ⑩ "지운다" 효과. 오후가 시작되면 남은 연출은 멈추고 플레이테스트, Windows 빌드로.
+  - 일 (완료): ⑤ 로우패스 먹먹함 (이후 약하게 조정 → 들어보니 "적당함", 확정), ⑥ 밤→새벽 배경
+  - ⑦ 화면 숨쉬기 완료 (소리 반응)
+  - **다음 작업: BPM 확정 (메트로놈으로 후반이 어긋남 → 후보 91.1) → ⑧ Hit 손맛** (연출 목록 참고, 모든 연출 값은 Inspector에서 조절)
+  - 일 오전: ⑦ 박자 숨쉬기 → ⑧ Hit 손맛 → ⑨ 문장 끝 "띵" → ⑩ 콤보 표시 → ⑪ 차트 다듬기(제안·상의)
+  - 일 오후 (필수, 줄이지 않음): **시작 화면** — "Space를 눌러 시작". Confirm 액션으로 시작(키 하드코딩 X),
+    누르면 곡 재생(Conductor.StartSong) → 결과 화면에서 다시 시작으로 돌아올 수 있게.
+    (지금은 Conductor의 playOnStart로 씬 시작과 동시에 곡이 나옴 → 데모 받은 사람이 준비 없이 시작하게 됨)
+  - 일 오후: 시작 화면이 끝나면 남은 연출은 멈추고 플레이테스트, Windows 빌드로.
     - 데모는 Windows 빌드 파일을 익명으로 공유한다.
     - 데모 설문에 "음악이 먹먹해지는 효과가 도움이 됐는지 / 방해가 됐는지" 질문 넣기
       (반응에 따라 데모 이후 "잘 칠수록 음악이 선명해지는 보상형"으로 바꿀지 검토)
@@ -170,20 +177,31 @@
       글에 쓰인 글자 + 오타 후보 글자만 담는다.
     - 빌드 후 zip에 넣기 전에 `..._BurstDebugInformation_DoNotShip` 폴더는 제외한다.
     - 게임 안 크레딧에는 음원 출처(Chillhop Night Drive by DesiFreeMusic via Pixabay, AI 생성 음원)만 넣고 실명은 넣지 않는다.
-  - 밀리면 줄일 순서: ⑩ "지운다" → ⑨ Miss dim → ⑧ 클라이맥스 맥동 → ⑤ 먹먹함을 1단계로 단순화
+  - 밀리면 줄일 순서: ⑪ 차트 다듬기(데모 이후로) → ⑩ 콤보 → ⑨ 문장 끝 → ⑧ Hit 손맛을 튀어오름+주황만으로. 시작 화면은 줄이지 않는다.
 - 데모 이후: 판정·싱크 튜닝, QA 문서.
 
 스트레치 골(핵심 완성 후에만): 판정 3단계, 보류 규칙, 게임 창 이동 연출(SetWindowPos), 추가 스테이지
 
 ## 현재 구조 (2026-11-14 기준)
 
-- 순수 C# (asmdef, EditMode 테스트 103개):
+- 순수 C# (asmdef, EditMode 테스트 120개):
   - `RhythmGame.Judgement`: Judge, NoteTracker, JudgementSettings
   - `RhythmGame.Chart`: StageChart(+StageCue 연출 큐), ChartSection, ChartBuilder, ChartValidator, TypingText
   - `RhythmGame.Typing`: TypedDocument(문서 상태·가이드·결과 글), CursorTiming(카운트인·카운트다운), TypoGenerator
-  - `RhythmGame.Direction`: StageCueRunner(큐 실행), EndingTimeline(박자 기준 엔딩), MuffleState(먹먹함 단계)
+  - `RhythmGame.Direction`: StageCueRunner(큐 실행), EndingTimeline(박자 기준 엔딩), MuffleState(먹먹함 단계), BeatPulse(박자 숨쉬기 세기), BassEnergyAnalyzer·BassEnvelope(저음 에너지 곡선)
 - MonoBehaviour: Conductor, Metronome, ConfirmInput, StageController, StageDirector(연출 큐·엔딩),
-  TypewriterView, TypewriterCursor, TypewriterSound, ResultScreen, MusicMuffle(Conductor에 붙음), DawnBackground(Background에 붙음)
+  TypewriterView, TypewriterCursor, TypewriterSound, ResultScreen, MusicMuffle(Conductor에 붙음), DawnBackground(Background에 붙음),
+  BeatBreathing(StageDirector에 붙음, 대상 Monitor 크기)
+- 박자 숨쉬기: 모니터는 크기(BeatBreathing), 배경은 밝기(DawnBackground가 BeatBreathing의 값을 받아 씀 — 단색이라 크기는 안 보임).
+  클라이맥스 구간은 StageChart의 climaxStartBeat/climaxEndBeat (64 / 96)
+  - Mode: 박자 기반(BeatPulse, 매 박 똑같이) / 소리 반응(BassEnergy, 음악 저음 세기). **소리 반응으로 확정** (11/14 플레이 비교:
+    "박자 기반보다 훨씬 나음"). 박자 기반은 "매 박 똑같이 뛰어 기계적"이라 바꿨고, 코드는 비교용으로 남김.
+  - 소리 반응은 오디오 파일 원본 샘플을 첫 재생 때 한 번 분석(약 80ms)해 두고, 지금 들리는 위치(Conductor.HeardClipTimeSec)의 값을 읽는다
+    → 먹먹함 필터(AudioSource 뒤에 걸림)의 영향 없음, 판정과 같은 시계. 클립 Load Type은 Decompress On Load여야 함.
+  - 실측 (30~150Hz): 인트로 평균 ≈0, 그루브 0.08, 클라이맥스 0.15 → 클라이맥스에서 저절로 커짐.
+    박 안에서 위상별 차이가 작음 = 킥보다 이어지는 베이스 라인이 저음을 채우는 곡.
+- ⑪용 단서 (미확정): 곡 onset 분석에서 박 격자 위상이 16박마다 약 +0.15박씩 밀리고, 가장 잘 맞는 BPM ≈ 91.1로 나옴
+  (92와 0.9% 차이 → 64박에서 약 0.6박). 일관성 수치가 낮아 확정 아님. ⑪에서 메트로놈으로 후반부(64박 이후)를 다시 들어 확인할 것.
 - 데이터: 차트 `Assets/Settings/Stage1Chart.asset`, 판정 설정 `Assets/Settings/JudgementSettings.asset`
 - 씬 `SampleScene` Hierarchy:
   - 루트: Main Camera, Global Light 2D, Conductor, ConfirmInput, Metronome(비활성), StageController, StageDirector, TypewriterSound
