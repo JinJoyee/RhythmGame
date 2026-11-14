@@ -20,6 +20,14 @@ public class ConfirmInput : MonoBehaviour
     /// <summary>Confirm 입력 시 호출. 인자는 입력 시각(dspTime 기준).</summary>
     public event Action<double> OnConfirm;
 
+    /// <summary>화면 안내용 키 이름 (예: "Space"). 바인딩에서 읽으므로 리바인딩하면 같이 바뀐다.</summary>
+    public string KeyDisplayName(int bindingIndex = 0)
+    {
+        InputAction action = confirmAction.action;
+        if (bindingIndex < 0 || bindingIndex >= action.bindings.Count) return "";
+        return action.GetBindingDisplayString(bindingIndex);
+    }
+
     private void OnEnable()
     {
         confirmAction.action.performed += HandleConfirm;
