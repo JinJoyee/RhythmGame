@@ -15,6 +15,29 @@ public class TypedDocumentTests
     }
 
     [Test]
+    public void 노트의_글자위치는_공백과_부호를_건너뛴_원문_위치다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        Assert.AreEqual(0, doc.GetCharIndex(0));   // 새
+        Assert.AreEqual(1, doc.GetCharIndex(1));   // 벽
+        Assert.AreEqual(3, doc.GetCharIndex(2));   // 세 (공백 건너뜀)
+        Assert.AreEqual(5, doc.GetCharIndex(3));   // 시
+    }
+
+    [TestCase("새벽 세 시.")]
+    [TestCase("\"그래.\" 하고 웃었다.")]
+    [TestCase("마감은 내일 아침이다. 한 줄 쓰고 지운다. 또 한 줄 쓰고 지운다. 창밖은 아직 어둡다. 그러다 갑자기 손이 빨라진다. 생각할 틈도 없이 쓴다. 맞춤법은 나중에 보자. 저장. 일단 자자. 고치는 건 내일의 나에게.")]
+    public void 모든_노트의_글자위치에는_그_노트의_원래_글자가_있다(string text)
+    {
+        // Hit 연출이 엉뚱한 글자(공백·따옴표)를 튀어오르게 하지 않는지 확인
+        var doc = new TypedDocument(text);
+        for (int i = 0; i < doc.NoteCount; i++)
+        {
+            Assert.AreEqual(doc.GetOriginalChar(i), text[doc.GetCharIndex(i)], $"노트 #{i}");
+        }
+    }
+
+    [Test]
     public void Hit하면_공백과_문장부호까지_같이_보인다()
     {
         var doc = new TypedDocument("새벽 세 시.");

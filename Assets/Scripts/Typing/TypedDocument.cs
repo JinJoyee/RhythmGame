@@ -22,6 +22,7 @@ public class TypedDocument
 {
     private readonly List<string> segments;
     private readonly int[] typeableOffsets;   // 각 조각 안에서 노트 글자의 위치 (앞에 따옴표 등이 붙을 수 있음)
+    private readonly int[] segmentStarts;     // 각 조각이 원문에서 시작하는 글자 위치
     private readonly TypedState[] states;
     private readonly char[] typoChars;
 
@@ -37,9 +38,13 @@ public class TypedDocument
         OriginalText = text ?? "";
         segments = TypingText.SplitIntoSegments(OriginalText);
         typeableOffsets = new int[segments.Count];
+        segmentStarts = new int[segments.Count];
+        int start = 0;
         for (int i = 0; i < segments.Count; i++)
         {
             typeableOffsets[i] = IndexOfTypeable(segments[i]);
+            segmentStarts[i] = start;
+            start += segments[i].Length;
         }
         states = new TypedState[segments.Count];
         typoChars = new char[segments.Count];
@@ -68,6 +73,11 @@ public class TypedDocument
         }
         return count;
     }
+
+    /// <summary>
+    /// 노트 글자의 글자 위치(원문 기준, 태그 제외) = TMP characterInfo 번호. Hit 연출이 그 글자만 움직일 때 쓴다.
+    /// </summary>
+    public int GetCharIndex(int noteIndex) => segmentStarts[noteIndex] + typeableOffsets[noteIndex];
 
     /// <summary>노트 글자(원래 글자).</summary>
     public char GetOriginalChar(int noteIndex) => segments[noteIndex][typeableOffsets[noteIndex]];
