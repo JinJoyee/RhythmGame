@@ -50,6 +50,9 @@ public class StageDirector : MonoBehaviour
     [Tooltip("모니터 꺼짐·페이드아웃이 끝난 뒤 결과 화면까지 기다리는 시간(초)")]
     [SerializeField] private float resultDelaySec = 0.5f;
 
+    /// <summary>연출 큐가 실행될 때마다 (같은 판정 흐름 안에서). 책상 소품 등 다른 연출이 같은 큐에 맞춰 반응할 때 쓴다.</summary>
+    public event System.Action<StageCueType> CueFired;
+
     private StageCueRunner cueRunner;
     private EndingTimeline ending;
     private bool finished;
@@ -117,6 +120,7 @@ public class StageDirector : MonoBehaviour
                     darkenStartedAt = Time.unscaledTime;
                     break;
             }
+            CueFired?.Invoke(cue.Type);
         }
     }
 
