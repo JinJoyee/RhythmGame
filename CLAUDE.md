@@ -121,7 +121,11 @@
       클라이맥스 노트는 Climax Multiplier만큼 크게. 곡선은 `HitPop`(순수 C#, 판정 순간 최대 → (1-t)^power로 감소)
     - 흔들림은 위치, 숨쉬기는 크기만 바꿔서 같은 Monitor를 써도 서로 덮어쓰지 않는다
     - 음높이 변화는 기존 `TypewriterSound`의 Pitch Variation(0.06). 노트 번호로 정하는 결정적 랜덤 (같은 노트 = 같은 음, 재현 가능)
-  - ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`) + 짧은 빛 번쩍
+  - (완료, 11/15 진짜 띵 파일로 교체 후 플레이 확인) ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`)
+    - `SentenceBell`(TypewriterSound 오브젝트): 문장 끝 노트는 글에서 자동으로 찾음(`TypingText.FindSentenceEndNotes`, 부호 . ! ? …)
+    - **Hit일 때만** 울림 (소리 = "입력이 맞았다" 신호, "탁"과 같은 규칙). Inspector의 Ring On Miss로 Miss에도 울리게 바꿀 수 있음
+    - 전용 AudioSource 1개 (TypewriterSound의 4개와 따로 → "탁"이 "띵"을 끊지 않음). 앞 무음은 TypewriterSound와 같은 방법으로 건너뜀
+    - 빛 번쩍임은 플레이 후 뺌 ("띵 소리만으로 충분")
   - ⑩ 새벽 책상 장면 (11/15, 콤보 표시를 빼고 대체): "모니터 하나만 덜렁 있어 밋밋하고 어색함" →
     모니터를 조금 줄이고 "새벽에 작업하는 책상"으로. 화면 톤에 맞는 단색 도형 실루엣, 기존 기능 재활용. 우선순위 순:
     1. 모니터 아래 키보드: Confirm을 누를 때마다(Hit/Miss 상관없이) 스페이스바가 눌렸다 올라옴
@@ -231,7 +235,10 @@
   - ⑧ Hit 손맛 완료
   - ⑪ 차트 다듬기 완료 (새 차트·끝 박자 128·인트로 줄이기, 11/15 플레이로 싱크·난이도 확인)
   - ⑩ 책상 장면: 배치 + 1 키보드 + 2 창문·벽시계 + 3 스탠드(먹먹함 단계 연결로 변경) + 4 머그컵 (모두 플레이 확인)
-  - **다음: ⑨ 띵 → 시작 화면 → 빌드 준비, 고양이(⑩-5)는 시간 남으면** → ⑨ 문장 끝 "띵" → 오후 시작 화면
+  - ⑨ 띵 + 시작 화면 완료 (플레이 확인: 시작 화면 "좋네", 띵은 TypeBell.mp3 교체 후 확인). 시작 화면: `Canvas/StartPanel`(StartScreen) — 제목·"Space를 눌러 시작"(깜빡임)·음원 크레딧.
+    Confirm → Conductor.StartSong (Conductor Play On Start 끔). 결과 화면 1.5초 뒤 Confirm → 씬 다시 불러오기로 처음으로
+    (컴포넌트마다 리셋을 빠뜨릴 위험 없이 확실히 초기화). 키 이름은 Confirm 바인딩에서 읽음(`ConfirmInput.KeyDisplayName`)
+  - **다음: missing script 경고 원인 찾기 → 빌드 준비, 고양이(⑩-5)는 시간 남으면**
     (⑩ 콤보 표시는 빼고 책상 장면으로 대체. 연출 목록 참고, 모든 연출 값은 Inspector에서 조절)
   - 일 오전: ⑦ 화면 숨쉬기 → ⑧ Hit 손맛 → ⑪ 차트 다듬기(제안·상의) → ⑩ 책상 장면 → ⑨ 문장 끝 "띵"
   - 일 오후 (필수, 줄이지 않음): **시작 화면** — "Space를 눌러 시작". Confirm 액션으로 시작(키 하드코딩 X),
@@ -253,7 +260,7 @@
 
 ## 현재 구조 (2026-11-14 기준)
 
-- 순수 C# (asmdef, EditMode 테스트 134개):
+- 순수 C# (asmdef, EditMode 테스트 157개):
   - `RhythmGame.Judgement`: Judge, NoteTracker, JudgementSettings
   - `RhythmGame.Chart`: StageChart(+StageCue 연출 큐), ChartSection, ChartBuilder, ChartValidator, TypingText
   - `RhythmGame.Typing`: TypedDocument(문서 상태·가이드·결과 글), CursorTiming(카운트인·카운트다운), TypoGenerator
@@ -275,7 +282,9 @@
   - Canvas (그리는 순서): Background(벽) / Window(Frame, View[RectMask2D] > Sky·Buildings·Lights, BarV·BarH·Sill) /
     WallClock(Rim, Face, Tick*, HourHand·MinuteHand[피벗 아래], CenterDot) / Desk(Top, Edge) /
     Lamp(Glow, Base, LowerArm, UpperArm, Joint, Bulb, Shade) / MonitorStand / Monitor(크기 0.8) > Screen > Content(Cursor, DocumentText, SaveIndicator) /
-    Keyboard(Body, Keys, Spacebar[KeyPressAnimator]) / Mug(Steam > Wisp1~3, Handle, Body, Rim) / Cat(Body, EarL·EarR, Head, Tail) / Dimmer / ResultPanel
+    Keyboard(Body, Keys, Spacebar[KeyPressAnimator]) / Mug(Steam > Wisp1~3, Handle, Body, Rim) / Cat(Body, EarL·EarR, Head, Tail) / Dimmer /
+    StartPanel[StartScreen](TitleText, PromptText, HintText, CreditText) / ResultPanel(…, RestartPrompt)
+  - TypewriterSound 오브젝트에 SentenceBell (⑨ 띵)
 - 모니터 글자 크기: 줄바꿈은 "글 상자 폭 ÷ 글자 크기" 비율로 정해진다 → 글자를 키우려면 폭도 같은 비율로 넓힌다.
   11/15 모니터 0.7배에서 글자가 작아 보여 → Monitor 0.8배 + DocumentText 여백 64 → 32(폭 1096 → 1160) +
   글자 크기 40 → 42.34(같은 비율). 줄 시작 글자 번호 0/34/62/95로 전후 같음 확인. 화면상 글자 약 28 → 34px (플레이 확인)
@@ -319,6 +328,10 @@
 - (이전) Play On Awake로 음악이 393ms 일찍 재생 → StartSong에서 예약 전에 Stop
 - BPM 오측정: 92로는 초반만 맞고 클라이맥스쯤(박자 ~48 이후) 클릭·노트가 킥과 어긋남 → 초반 몇 마디만 듣고 BPM을 정함
   (0.7% 차이가 64박에서 약 0.5박으로 쌓임). 곡 분석(킥 위상·드랍 시각)으로 91.36을 찾고 메트로놈으로 후반까지 확인 (플레이 소감 "차트가 음악을 안 따라감"에서 발견)
+- ⑨ "띵"이 안 들림 (11/15): 문장 끝 글자를 Hit해도 "탁"만 들림 → `TypeBell.mp3`가 `TypeKey.mp3`와 바이트까지 같은 파일이었음
+  (SHA256·크기·수정 시각 동일). 코드는 정상 재생 중이었지만 같은 순간에 같은 소리가 겹쳐 하나로 들림.
+  AudioSource는 처음부터 분리돼 있어 덮어쓰기·끊김은 원인이 아니었음. 확인 방법: 두 클립의 피크·RMS·구간 음량 비교 → 해시 비교.
+  수정: 진짜 띵 소리 파일을 같은 이름으로 덮어씀 (.meta 유지 → 씬 연결 그대로)
 - (작업 과정) 커밋 두 개가 하나로 섞여 푸시됨 (11/15, `7105791`): 코드 커밋 메시지에 든 큰따옴표("일단 자자.")를 PowerShell이
   git 인자로 잘못 나눠 첫 커밋이 실패 → 확인 없이 이어서 씬 커밋을 실행해 스테이징된 코드까지 함께 들어감.
   기록을 바꾸는 강제 푸시는 하지 않고 그대로 둠. 재발 방지: 메시지는 `git commit -F`로, 커밋마다 성공 확인 후 진행 (Git 섹션)
