@@ -2244,7 +2244,9 @@ MonoBehaviour:
   audioLatencyMs: 0
   playOnStart: 1
   scheduleLeadTimeSec: 0.5
-  logBeats: 1
+  clipStartBeat: -16
+  startFadeInSec: 0.3
+  logBeats: 0
 --- !u!82 &1758975459
 AudioSource:
   m_ObjectHideFlags: 0
