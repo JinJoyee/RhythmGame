@@ -273,8 +273,11 @@
   - 루트: Main Camera, Global Light 2D, Conductor, ConfirmInput, Metronome(비활성), StageController, StageDirector, TypewriterSound
   - Canvas (그리는 순서): Background(벽) / Window(Frame, View[RectMask2D] > Sky·Buildings·Lights, BarV·BarH·Sill) /
     WallClock(Rim, Face, Tick*, HourHand·MinuteHand[피벗 아래], CenterDot) / Desk(Top, Edge) /
-    Lamp(Glow, Base, LowerArm, UpperArm, Joint, Bulb, Shade) / MonitorStand / Monitor(크기 0.7) > Screen > Content(Cursor, DocumentText, SaveIndicator) /
+    Lamp(Glow, Base, LowerArm, UpperArm, Joint, Bulb, Shade) / MonitorStand / Monitor(크기 0.8) > Screen > Content(Cursor, DocumentText, SaveIndicator) /
     Keyboard(Body, Keys, Spacebar[KeyPressAnimator]) / Mug(Steam > Wisp1~3, Handle, Body, Rim) / Cat(Body, EarL·EarR, Head, Tail) / Dimmer / ResultPanel
+- 모니터 글자 크기: 줄바꿈은 "글 상자 폭 ÷ 글자 크기" 비율로 정해진다 → 글자를 키우려면 폭도 같은 비율로 넓힌다.
+  11/15 모니터 0.7배에서 글자가 작아 보여 → Monitor 0.8배 + DocumentText 여백 64 → 32(폭 1096 → 1160) +
+  글자 크기 40 → 42.34(같은 비율). 줄 시작 글자 번호 0/34/62/95로 전후 같음 확인. 화면상 글자 약 28 → 34px (플레이 확인)
 - 책상 장면 소품 (⑩): 단색 도형 자리표시. 둥근 도형은 내장 UI Knob, 빛 번짐은 `Assets/Art/Placeholder/SoftCircle.png`
   - 그림으로 바꿀 때: 소품 부모(Lamp, Keyboard 등) 아래 정적인 도형들은 지우고 Image 하나로 바꿔도 됨.
     **움직이는 부분은 따로 남길 것**: Spacebar, 시계 바늘 2개, Lights의 불빛들, Lamp의 Glow·Bulb, Mug의 Wisp들, Cat의 Tail·머리.
