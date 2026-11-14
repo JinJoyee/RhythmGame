@@ -136,3 +136,10 @@ MonoBehaviour:
   - 99
   - 100
   - 102
+  cues:
+  - label: "\uC800\uC7A5."
+    noteIndex: 63
+    type: 0
+  - label: "\uC77C\uB2E8 \uC790\uC790."
+    noteIndex: 67
+    type: 1

@@ -5,6 +5,7 @@
         "RhythmGame.Judgement",
         "RhythmGame.Chart",
         "RhythmGame.Typing",
+        "RhythmGame.Direction",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

@@ -37,9 +37,18 @@ public class StageChart : ScriptableObject
     [Tooltip("노트 박자 목록. 박자 0 = 곡의 첫 박(21.5초). 오름차순.")]
     [SerializeField] private List<double> noteBeats = new List<double>();
 
+    [Header("연출 큐")]
+    [Tooltip("노트가 판정되면(Hit/Miss 무관) 실행할 연출. 노트 번호는 0부터.")]
+    [SerializeField] private List<StageCue> cues = new List<StageCue>
+    {
+        new StageCue("저장.", 63, StageCueType.SaveIndicator),
+        new StageCue("일단 자자.", 67, StageCueType.Darken),
+    };
+
     public string Text => text;
     public double EndBeat => endBeat;
     public IReadOnlyList<double> NoteBeats => noteBeats;
+    public IReadOnlyList<StageCue> Cues => cues;
 
     /// <summary>노트 순서대로 찍힐 글 조각 (공백·부호 포함).</summary>
     public List<string> GetSegments() => TypingText.SplitIntoSegments(text);
@@ -47,7 +56,17 @@ public class StageChart : ScriptableObject
     /// <param name="minGapBeats">노트 사이 최소 간격(박). 모르면 0 (간격 검사 생략).</param>
     public List<string> Validate(double minGapBeats = 0)
     {
-        return ChartValidator.Validate(noteBeats, text, endBeat, minGapBeats);
+        List<string> problems = ChartValidator.Validate(noteBeats, text, endBeat, minGapBeats);
+        // 글·차트를 고치면 노트 번호가 밀릴 수 있으므로, 범위를 벗어난 큐를 알려 준다 (그런 큐는 실행되지 않음).
+        int noteCount = TypingText.CountTypeable(text);
+        foreach (StageCue cue in cues)
+        {
+            if (cue.NoteIndex < 0 || cue.NoteIndex >= noteCount)
+            {
+                problems.Add($"연출 큐 {cue}의 노트 번호가 범위(0 ~ {noteCount - 1})를 벗어났습니다.");
+            }
+        }
+        return problems;
     }
 
     /// <summary>구간 설정으로 만들어질 노트 목록 (에셋은 바꾸지 않음). 테스트·확인용.</summary>
