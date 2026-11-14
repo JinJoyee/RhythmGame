@@ -82,6 +82,7 @@
 ### 타자음
 - `Assets/Audio/TypeKey.mp3`를 Hit일 때만 재생. 입력 → 판정 → 재생이 한 호출 흐름 안에서 바로 이어진다.
 - 파일 앞 무음(약 57ms)을 자동으로 건너뛴다. 그래도 늦게 들리면 `TypewriterSound` Inspector의 Pre Roll Ms를 낮춘다.
+  - 현재 Pre Roll Ms = 0 (플레이테스트로 3 → 0 조정)
 
 ### 박자 표시
 - 커서가 박에 맞춰 깜빡인다.
