@@ -16,10 +16,10 @@ public class MusicMuffle : MonoBehaviour
     [Header("단계")]
     [Tooltip("단계별 컷오프(Hz). [0] = 먹먹하지 않음(22000 ≈ 필터 없음), 뒤로 갈수록 먹먹함.\n" +
              "개수 - 1 = 최대 단계")]
-    [SerializeField] private float[] levelCutoffsHz = { 22000f, 4000f, 1800f, 900f, 500f };
+    [SerializeField] private float[] levelCutoffsHz = { 22000f, 6000f, 3800f, 2400f, 1500f };
     [Tooltip("이만큼 연속 Hit하면 한 단계 회복")]
     [Min(1)]
-    [SerializeField] private int hitsToRecover = 4;
+    [SerializeField] private int hitsToRecover = 2;
 
     [Header("전환 속도")]
     [Tooltip("먹먹해질 때 컷오프가 따라가는 시간(초). 작을수록 Miss 순간 바로 먹먹해짐")]
@@ -27,7 +27,7 @@ public class MusicMuffle : MonoBehaviour
     [SerializeField] private float muffleSec = 0.15f;
     [Tooltip("회복할 때 컷오프가 따라가는 시간(초). 천천히 맑아지는 느낌")]
     [Min(0f)]
-    [SerializeField] private float recoverSec = 0.8f;
+    [SerializeField] private float recoverSec = 0.4f;
 
     [Header("필터")]
     [Tooltip("컷오프 부근을 얼마나 강조할지 (1 = 기본). 높이면 '웅' 하는 울림이 생김")]
