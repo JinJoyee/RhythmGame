@@ -122,7 +122,17 @@
     - 흔들림은 위치, 숨쉬기는 크기만 바꿔서 같은 Monitor를 써도 서로 덮어쓰지 않는다
     - 음높이 변화는 기존 `TypewriterSound`의 Pitch Variation(0.06). 노트 번호로 정하는 결정적 랜덤 (같은 노트 = 같은 음, 재현 가능)
   - ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`) + 짧은 빛 번쩍
-  - ⑩ 콤보 표시: 연속 Hit 수를 작게 표시. 콤보가 커질수록 모니터 빛이 강해짐
+  - ⑩ 새벽 책상 장면 (11/15, 콤보 표시를 빼고 대체): "모니터 하나만 덜렁 있어 밋밋하고 어색함" →
+    모니터를 조금 줄이고 "새벽에 작업하는 책상"으로. 화면 톤에 맞는 단색 도형 실루엣, 기존 기능 재활용. 우선순위 순:
+    1. 모니터 아래 키보드: Confirm을 누를 때마다(Hit/Miss 상관없이) 스페이스바가 눌렸다 올라옴
+    2. 오른쪽 위 창문: 밤→새벽 배경(DawnBackground)을 창문 안 하늘로 옮김 + 건물 실루엣 불빛이 하나씩 꺼짐.
+       창문 옆 벽시계는 03:00 → 곡 끝(박자 128) 05:50쯤까지 진행에 따라 흐름
+    3. 왼쪽 스탠드: Hit마다 주황빛이 따뜻하게 깜빡 (HitFeedback의 주황과 같은 색)
+    4. 머그컵: 김이 소리 반응 숨쉬기 값(BeatBreathing.GetEnvelope)에 맞춰 피어오름
+    5. 잠든 고양이: 꼬리가 박자에, 드랍(박자 64)에서 깸 (시간 남으면)
+    - 나중에 직접 그린 그림(스프라이트)으로 교체할 예정 → 소품마다 오브젝트를 따로 두고, 움직임은 오브젝트(RectTransform·Image)에
+      거는 컴포넌트로 만든다 (Image의 Sprite만 바꿔 끼우면 그대로 동작). 여러 도형을 합친 소품은 부모 오브젝트로 묶어
+      나중에 그림 한 장으로 바꾸기 쉽게. 값은 모두 Inspector에서 조절
   - (완료) ⑪ 차트 다듬기: 곡 분석에 맞춘 계단식 차트 + 끝 박자 128 + 인트로 줄이기 ("스테이지 1 구간" 참고).
     11/15 플레이 확인: "싱크 처음부터 끝까지 맞음, 난이도도 나쁘지 않음"
   - 뺌: Miss dim, "지운다"(취소선 + 지직거림)
@@ -219,8 +229,9 @@
   - BPM 91.36 확정 (92에서 후반이 어긋나던 문제)
   - ⑧ Hit 손맛 완료
   - ⑪ 차트 다듬기 완료 (새 차트·끝 박자 128·인트로 줄이기, 11/15 플레이로 싱크·난이도 확인)
-  - **다음 작업: ⑨ 문장 끝 "띵"** → ⑩ 콤보 (연출 목록 참고, 모든 연출 값은 Inspector에서 조절) → 오후 시작 화면
-  - 일 오전: ⑦ 화면 숨쉬기 → ⑧ Hit 손맛 → ⑪ 차트 다듬기(제안·상의) → ⑨ 문장 끝 "띵" → ⑩ 콤보 표시
+  - **다음 작업: ⑩ 새벽 책상 장면** (배치 렌더링 확인 → 1 키보드부터 하나씩) → ⑨ 문장 끝 "띵" → 오후 시작 화면
+    (⑩ 콤보 표시는 빼고 책상 장면으로 대체. 연출 목록 참고, 모든 연출 값은 Inspector에서 조절)
+  - 일 오전: ⑦ 화면 숨쉬기 → ⑧ Hit 손맛 → ⑪ 차트 다듬기(제안·상의) → ⑩ 책상 장면 → ⑨ 문장 끝 "띵"
   - 일 오후 (필수, 줄이지 않음): **시작 화면** — "Space를 눌러 시작". Confirm 액션으로 시작(키 하드코딩 X),
     누르면 곡 재생(Conductor.StartSong) → 결과 화면에서 다시 시작으로 돌아올 수 있게.
     (지금은 Conductor의 playOnStart로 씬 시작과 동시에 곡이 나옴 → 데모 받은 사람이 준비 없이 시작하게 됨)
@@ -233,7 +244,7 @@
       글에 쓰인 글자 + 오타 후보 글자만 담는다.
     - 빌드 후 zip에 넣기 전에 `..._BurstDebugInformation_DoNotShip` 폴더는 제외한다.
     - 게임 안 크레딧에는 음원 출처(Chillhop Night Drive by DesiFreeMusic via Pixabay, AI 생성 음원)만 넣고 실명은 넣지 않는다.
-  - 밀리면 줄일 순서: ⑩ 콤보 → ⑨ 문장 끝. ⑪ 차트 다듬기는 "어려워서 못 맞춤" 피드백이 있어 최소한 클라이맥스 난이도는 데모 전에 손본다. 시작 화면은 줄이지 않는다.
+  - 밀리면 줄일 순서: ⑩ 책상 장면의 뒤쪽 소품부터(5 고양이 → 4 머그컵 → 3 스탠드) → ⑨ 문장 끝. ⑪ 차트 다듬기는 "어려워서 못 맞춤" 피드백이 있어 최소한 클라이맥스 난이도는 데모 전에 손본다. 시작 화면은 줄이지 않는다.
 - 데모 이후: 판정·싱크 튜닝, QA 문서.
 
 스트레치 골(핵심 완성 후에만): 판정 3단계, 보류 규칙, 게임 창 이동 연출(SetWindowPos), 추가 스테이지
@@ -259,7 +270,14 @@
 - 데이터: 차트 `Assets/Settings/Stage1Chart.asset`, 판정 설정 `Assets/Settings/JudgementSettings.asset`
 - 씬 `SampleScene` Hierarchy:
   - 루트: Main Camera, Global Light 2D, Conductor, ConfirmInput, Metronome(비활성), StageController, StageDirector, TypewriterSound
-  - Canvas: Background / Monitor > Screen > Content(Cursor, DocumentText, SaveIndicator) / MonitorStand / Dimmer / ResultPanel
+  - Canvas (그리는 순서): Background(벽) / Window(Frame, View[RectMask2D] > Sky·Buildings·Lights, BarV·BarH·Sill) /
+    WallClock(Rim, Face, Tick*, HourHand·MinuteHand[피벗 아래], CenterDot) / Desk(Top, Edge) /
+    Lamp(Glow, Base, LowerArm, UpperArm, Joint, Bulb, Shade) / MonitorStand / Monitor(크기 0.7) > Screen > Content(Cursor, DocumentText, SaveIndicator) /
+    Keyboard(Body, Keys, Spacebar[KeyPressAnimator]) / Mug(Steam > Wisp1~3, Handle, Body, Rim) / Cat(Body, EarL·EarR, Head, Tail) / Dimmer / ResultPanel
+- 책상 장면 소품 (⑩): 단색 도형 자리표시. 둥근 도형은 내장 UI Knob, 빛 번짐은 `Assets/Art/Placeholder/SoftCircle.png`
+  - 그림으로 바꿀 때: 소품 부모(Lamp, Keyboard 등) 아래 정적인 도형들은 지우고 Image 하나로 바꿔도 됨.
+    **움직이는 부분은 따로 남길 것**: Spacebar, 시계 바늘 2개, Lights의 불빛들, Lamp의 Glow·Bulb, Mug의 Wisp들, Cat의 Tail·머리.
+  - `KeyPressAnimator`(Spacebar): ConfirmInput을 직접 들어 누를 때마다 눌림 (판정·판정 창과 무관). 위치·세로 크기·색만 바꿈
 
 ## 코드 규칙
 
