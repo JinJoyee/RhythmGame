@@ -18,6 +18,18 @@ public class DawnBackground : MonoBehaviour
     [Tooltip("왼쪽 = 곡 시작(밤), 오른쪽 = 끝 박자(새벽)")]
     [SerializeField] private Gradient nightToDawn = CreateDefaultGradient();
 
+    [Header("박자 숨쉬기 (밝기)")]
+    [Tooltip("박자 모양(언제·얼마나 오래)을 가져올 BeatBreathing. 비우면 숨쉬지 않음")]
+    [SerializeField] private BeatBreathing beatBreathing;
+    [Tooltip("숨쉴 때 섞을 빛의 색")]
+    [SerializeField] private Color breathLightColor = new Color(1f, 0.85f, 0.75f);
+    [Tooltip("평소 박마다 밝아지는 정도 (0 = 없음, 1 = 빛 색 그대로)")]
+    [Range(0f, 0.5f)]
+    [SerializeField] private float normalBrighten = 0.04f;
+    [Tooltip("클라이맥스에서 박마다 밝아지는 정도")]
+    [Range(0f, 0.5f)]
+    [SerializeField] private float climaxBrighten = 0.12f;
+
     /// <summary>현재 진행도 0 ~ 1 (확인용).</summary>
     public float Progress { get; private set; }
 
@@ -30,7 +42,13 @@ public class DawnBackground : MonoBehaviour
     private void Update()
     {
         Progress = CurrentProgress();
-        background.color = nightToDawn.Evaluate(Progress);
+        Color color = nightToDawn.Evaluate(Progress);
+        if (beatBreathing != null)
+        {
+            float envelope = beatBreathing.GetEnvelope(out bool climax);
+            color = Color.Lerp(color, breathLightColor, envelope * (climax ? climaxBrighten : normalBrighten));
+        }
+        background.color = color;
     }
 
     private float CurrentProgress()

@@ -60,6 +60,13 @@ public class Conductor : MonoBehaviour
     public double SongPositionSec =>
         IsPlaying ? AudioSettings.dspTime - songStartDspTime - firstBeatOffsetSec - audioLatencyMs / 1000.0 : 0.0;
 
+    /// <summary>
+    /// 지금 플레이어 귀에 들리는 오디오 파일 위치(초, 파일 0초 기준). 판정과 같은 시계(CurrentDspTime)에
+    /// 레이턴시 보정을 반영한 값 → 음악 소리에 반응하는 연출이 박자 표시·판정과 같은 순간을 본다. 재생 전에는 음수일 수 있다.
+    /// </summary>
+    public double HeardClipTimeSec =>
+        IsPlaying ? CurrentDspTime - songStartDspTime - audioLatencyMs / 1000.0 : 0.0;
+
     /// <summary>현재 위치를 박자 단위로 (예: 3.5 = 4번째 박자와 5번째 박자 사이 정중앙)</summary>
     public double SongPositionBeats => SongPositionSec / SecPerBeat;
 

@@ -21,6 +21,11 @@ public class StageChart : ScriptableObject
     [Tooltip("스테이지가 끝나는 박자. 이 박자에 음악 페이드아웃 → 결과 화면.")]
     [SerializeField] private double endBeat = 104;
 
+    [Tooltip("클라이맥스 시작 박자 (비트 드랍). 박자 숨쉬기 등 연출이 이 구간에서 더 커진다.")]
+    [SerializeField] private double climaxStartBeat = 64;
+    [Tooltip("클라이맥스 끝 박자 (이 박자부터는 클라이맥스가 아님)")]
+    [SerializeField] private double climaxEndBeat = 96;
+
     // 노트 수 합계 78 = 글자 수. 박자 64 이전 노트가 정확히 32개여야 "그러다"의 '그'(33번째 글자)가 클라이맥스 첫 박에 온다.
     [Tooltip("노트 생성 규칙. 기본값은 CLAUDE.md의 스테이지 1 구간.")]
     [SerializeField] private List<ChartSection> sections = new List<ChartSection>
@@ -47,6 +52,8 @@ public class StageChart : ScriptableObject
 
     public string Text => text;
     public double EndBeat => endBeat;
+    public double ClimaxStartBeat => climaxStartBeat;
+    public double ClimaxEndBeat => climaxEndBeat;
     public IReadOnlyList<double> NoteBeats => noteBeats;
     public IReadOnlyList<StageCue> Cues => cues;
 
