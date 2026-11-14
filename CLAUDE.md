@@ -63,9 +63,15 @@
   연속 Hit N회마다 한 단계 회복. 단계별 컷오프 값과 N은 설정으로 둔다.
   - 구현: 단계 계산 `MuffleState`(순수 C#) + 적용 `MusicMuffle`(Conductor 오브젝트, 필터가 음악에만 걸려 타자음은 또렷함)
   - 0단계에서는 연속 Hit를 세지 않는다 (미리 쌓은 Hit로 다음 Miss를 상쇄 못 하게). Miss는 연속 수를 0으로.
-  - 확정 값 (플레이테스트로 조정, 씬 Inspector): 컷오프 22000 / 4000 / 1800 / 900 / 700 Hz (최대 4단계),
-    회복 연속 Hit 2회, 먹먹해짐 0.15초 / 회복 0.4초, Resonance Q 1
-    (처음 값 500Hz·4회·0.8초는 회복이 너무 느려서 바꿈)
+  - 의도: 벌칙이 아니라 "분위기가 흐려진다" 정도로만 느껴지게 (약한 먹먹함).
+  - 확정 값 (씬 Inspector, 코드 기본값도 같음): 컷오프 22000 / 6000 / 3800 / 2400 / 1500 Hz (최대 4단계,
+    6000 → 1500을 같은 비율 ≈0.63배로 나눔 → 단계마다 고르게 흐려짐), 회복 연속 Hit 2회,
+    먹먹해짐 0.15초 / 회복 0.4초, Resonance Q 1
+  - 조정 이력:
+    - 500Hz·회복 4회·0.8초 → 700Hz·2회·0.4초: 회복이 너무 느렸음
+    - 최대 700Hz → 1500Hz (중간 단계도 다시 나눔): 곡 전체가 먹먹해지면 박자 듣기가 어려워져서
+      Miss가 Miss를 부르고 회복이 더 힘들어지는 문제가 있었음
+  - 데모 설문 반응에 따라, 데모 이후 "잘 칠수록 음악이 선명해지는 보상형"으로 바꿀지 검토한다.
 
 ### 결과 화면
 - 정확도(Hit / 전체), Hit·Miss 수. Miss는 오타·빈칸으로 나눠 표시.
@@ -152,11 +158,13 @@
   - 금: 차트 데이터, 노트 판정 진행, 입력·판정 연결
   - 토 (완료): 화면 배치, 타이핑 표시, 박자 표시(카운트인·가이드·카운트다운),
     ① 엔딩 흐름 + 연출 큐, ② 결과 화면, ③ 오타 생성기, ④ 타자음, 오디오 버퍼 Best latency
-  - 일 (완료): ⑤ 로우패스 먹먹함
-  - **다음 작업: ⑥ 밤→새벽 배경부터**
+  - 일 (완료): ⑤ 로우패스 먹먹함 (이후 약하게 조정), ⑥ 밤→새벽 배경
+  - **다음 작업: ⑦ Hit 피드백부터**
   - 일 오전: ⑤ 로우패스 먹먹함 → ⑥ 밤→새벽 배경 → ⑦ Hit 피드백 → ⑧ 클라이맥스 맥동
   - 일 오후: ⑨ Miss dim → ⑩ "지운다" 효과. 오후가 시작되면 남은 연출은 멈추고 플레이테스트, Windows 빌드로.
     - 데모는 Windows 빌드 파일을 익명으로 공유한다.
+    - 데모 설문에 "음악이 먹먹해지는 효과가 도움이 됐는지 / 방해가 됐는지" 질문 넣기
+      (반응에 따라 데모 이후 "잘 칠수록 음악이 선명해지는 보상형"으로 바꿀지 검토)
     - Player Settings: Company Name `JJ`, Product Name `DawnTypewriter` (앞으로도 계속 쓸 이름)
     - 빌드 전에 D2Coding 폰트 에셋을 Dynamic에서 Static으로 바꾼다 (Dynamic은 새 글자가 쓰일 때마다 아틀라스가 바뀌어 git 변경으로 계속 잡힘).
       글에 쓰인 글자 + 오타 후보 글자만 담는다.
@@ -175,7 +183,7 @@
   - `RhythmGame.Typing`: TypedDocument(문서 상태·가이드·결과 글), CursorTiming(카운트인·카운트다운), TypoGenerator
   - `RhythmGame.Direction`: StageCueRunner(큐 실행), EndingTimeline(박자 기준 엔딩), MuffleState(먹먹함 단계)
 - MonoBehaviour: Conductor, Metronome, ConfirmInput, StageController, StageDirector(연출 큐·엔딩),
-  TypewriterView, TypewriterCursor, TypewriterSound, ResultScreen, MusicMuffle(Conductor에 붙음)
+  TypewriterView, TypewriterCursor, TypewriterSound, ResultScreen, MusicMuffle(Conductor에 붙음), DawnBackground(Background에 붙음)
 - 데이터: 차트 `Assets/Settings/Stage1Chart.asset`, 판정 설정 `Assets/Settings/JudgementSettings.asset`
 - 씬 `SampleScene` Hierarchy:
   - 루트: Main Camera, Global Light 2D, Conductor, ConfirmInput, Metronome(비활성), StageController, StageDirector, TypewriterSound
