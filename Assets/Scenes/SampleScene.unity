@@ -303,6 +303,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 53707534}
+  - component: {fileID: 53707535}
   m_Layer: 0
   m_Name: WallClock
   m_TagString: Untagged
@@ -338,6 +339,25 @@ RectTransform:
   m_AnchoredPosition: {x: 520, y: 330}
   m_SizeDelta: {x: 100, y: 100}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &53707535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 53707533}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f6ac68d277479044bbc948303f8851d0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WallClock
+  conductor: {fileID: 1758975458}
+  stage: {fileID: 1026340678}
+  hourHand: {fileID: 772733256}
+  minuteHand: {fileID: 1177471491}
+  startMinutes: 180
+  endMinutes: 350
+  stepMinutes: 0
 --- !u!1 &61247810
 GameObject:
   m_ObjectHideFlags: 0
@@ -428,41 +448,75 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DawnBackground
   conductor: {fileID: 1758975458}
   stage: {fileID: 1026340678}
-  background: {fileID: 61247812}
-  nightToDawn:
-    serializedVersion: 2
-    key0: {r: 0.11764706, g: 0.105882354, b: 0.22745098, a: 1}
-    key1: {r: 0.18431373, g: 0.14509805, b: 0.32156864, a: 1}
-    key2: {r: 0.41960785, g: 0.26666668, b: 0.40784314, a: 0}
-    key3: {r: 0.72156864, g: 0.45490196, b: 0.40784314, a: 0}
-    key4: {r: 0, g: 0, b: 0, a: 0}
-    key5: {r: 0, g: 0, b: 0, a: 0}
-    key6: {r: 0, g: 0, b: 0, a: 0}
-    key7: {r: 0, g: 0, b: 0, a: 0}
-    ctime0: 0
-    ctime1: 32768
-    ctime2: 52428
-    ctime3: 65535
-    ctime4: 0
-    ctime5: 0
-    ctime6: 0
-    ctime7: 0
-    atime0: 0
-    atime1: 65535
-    atime2: 0
-    atime3: 0
-    atime4: 0
-    atime5: 0
-    atime6: 0
-    atime7: 0
-    m_Mode: 0
-    m_ColorSpace: -1
-    m_NumColorKeys: 4
-    m_NumAlphaKeys: 2
+  layers:
+  - image: {fileID: 275996342}
+    gradient:
+      serializedVersion: 2
+      key0: {r: 0.07058824, g: 0.06666667, b: 0.16470589, a: 1}
+      key1: {r: 0.18431373, g: 0.14509805, b: 0.32156864, a: 1}
+      key2: {r: 0.41960785, g: 0.26666668, b: 0.40784314, a: 0}
+      key3: {r: 0.72156864, g: 0.45490196, b: 0.40784314, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 32768
+      ctime2: 52428
+      ctime3: 65535
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 4
+      m_NumAlphaKeys: 2
+    normalBrighten: 0
+    climaxBrighten: 0
+  - image: {fileID: 61247812}
+    gradient:
+      serializedVersion: 2
+      key0: {r: 0.11764706, g: 0.105882354, b: 0.22745098, a: 1}
+      key1: {r: 0.13333334, g: 0.11764706, b: 0.25882354, a: 1}
+      key2: {r: 0.20784314, g: 0.16078432, b: 0.30980393, a: 0}
+      key3: {r: 0, g: 0, b: 0, a: 0}
+      key4: {r: 0, g: 0, b: 0, a: 0}
+      key5: {r: 0, g: 0, b: 0, a: 0}
+      key6: {r: 0, g: 0, b: 0, a: 0}
+      key7: {r: 0, g: 0, b: 0, a: 0}
+      ctime0: 0
+      ctime1: 39321
+      ctime2: 65535
+      ctime3: 0
+      ctime4: 0
+      ctime5: 0
+      ctime6: 0
+      ctime7: 0
+      atime0: 0
+      atime1: 65535
+      atime2: 0
+      atime3: 0
+      atime4: 0
+      atime5: 0
+      atime6: 0
+      atime7: 0
+      m_Mode: 0
+      m_ColorSpace: -1
+      m_NumColorKeys: 3
+      m_NumAlphaKeys: 2
+    normalBrighten: 0.04
+    climaxBrighten: 0.12
   beatBreathing: {fileID: 409558717}
   breathLightColor: {r: 1, g: 0.85, b: 0.75, a: 1}
-  normalBrighten: 0.04
-  climaxBrighten: 0.12
 --- !u!1 &76589637
 GameObject:
   m_ObjectHideFlags: 0
@@ -1475,6 +1529,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 231353309}
+  - component: {fileID: 231353310}
   m_Layer: 0
   m_Name: Lights
   m_TagString: Untagged
@@ -1517,6 +1572,42 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &231353310
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 231353308}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e721fb6baf758cc47929c36f1bf65434, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WindowLights
+  conductor: {fileID: 1758975458}
+  stage: {fileID: 1026340678}
+  lights:
+  - {fileID: 935001341}
+  - {fileID: 1328271108}
+  - {fileID: 1886998518}
+  - {fileID: 475321309}
+  - {fileID: 1094138849}
+  - {fileID: 309699340}
+  - {fileID: 1492551421}
+  - {fileID: 885861998}
+  - {fileID: 533306114}
+  - {fileID: 1668622218}
+  - {fileID: 240931177}
+  - {fileID: 811825550}
+  - {fileID: 1522843800}
+  - {fileID: 152865561}
+  - {fileID: 1702592346}
+  - {fileID: 1794119615}
+  firstOff: 0.08
+  lastOff: 0.92
+  keepOnCount: 2
+  snapToBeat: 1
+  fadeBeats: 0.25
 --- !u!1 &240931175
 GameObject:
   m_ObjectHideFlags: 0
