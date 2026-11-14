@@ -86,6 +86,54 @@ public class TypedDocumentTests
         Assert.Throws<InvalidOperationException>(() => doc.MarkCorrect(1));
     }
 
+    private const string Guide = "#555555";
+
+    [Test]
+    public void 가이드는_다음에_칠_글자_하나만_회색으로_더_보여준다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        Assert.AreEqual(0, doc.NextCharIndex);
+        Assert.AreEqual(1, doc.VisibleCharacterCountWithGuide);
+        Assert.AreEqual("<color=#555555>새</color>벽 세 시.", doc.BuildRichText(Typo, Guide));
+
+        doc.MarkCorrect(0);
+        doc.MarkCorrect(1);   // "새벽 " → 다음은 "세" (글자 위치 3)
+        Assert.AreEqual(3, doc.NextCharIndex);
+        Assert.AreEqual(4, doc.VisibleCharacterCountWithGuide);
+        Assert.AreEqual("새벽 <color=#555555>세</color> 시.", doc.BuildRichText(Typo, Guide));
+    }
+
+    [Test]
+    public void 가이드는_오타_빈칸_표시와_같이_쓸_수_있다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkTypo(0, '세');
+        doc.MarkBlank(1);
+        Assert.AreEqual(
+            "<color=#777777>세</color><color=#00000000>벽</color> <color=#555555>세</color> 시.",
+            doc.BuildRichText(Typo, Guide));
+    }
+
+    [Test]
+    public void 글_앞의_따옴표는_가이드에_같이_포함된다()
+    {
+        var doc = new TypedDocument("\"아.\"");
+        Assert.AreEqual(1, doc.NextCharIndex);
+        Assert.AreEqual(2, doc.VisibleCharacterCountWithGuide);
+        Assert.AreEqual("<color=#555555>\"아</color>.\"", doc.BuildRichText(Typo, Guide));
+    }
+
+    [Test]
+    public void 다_치면_가이드가_없고_커서는_글_끝에_간다()
+    {
+        var doc = new TypedDocument("아.");
+        doc.MarkCorrect(0);
+        Assert.IsTrue(doc.IsComplete);
+        Assert.AreEqual(2, doc.NextCharIndex);
+        Assert.AreEqual(2, doc.VisibleCharacterCountWithGuide);
+        Assert.AreEqual("아.", doc.BuildRichText(Typo, Guide));
+    }
+
     [Test]
     public void 스테이지1_글_전체를_치면_전체가_보인다()
     {

@@ -45,6 +45,17 @@ public class TypedDocument
         typoChars = new char[segments.Count];
     }
 
+    public bool IsComplete => JudgedCount >= NoteCount;
+
+    /// <summary>
+    /// 다음에 칠 글자의 글자 위치(원문 기준, 태그 제외). 커서를 이 글자 앞에 둔다.
+    /// 다 쳤으면 원문 길이(= 마지막 글자 뒤).
+    /// </summary>
+    public int NextCharIndex => IsComplete ? OriginalText.Length : VisibleCharacterCount + typeableOffsets[JudgedCount];
+
+    /// <summary>가이드 글자(다음에 칠 글자)까지 포함한 보일 글자 수.</summary>
+    public int VisibleCharacterCountWithGuide => IsComplete ? VisibleCharacterCount : NextCharIndex + 1;
+
     public TypedState GetState(int noteIndex) => states[noteIndex];
 
     /// <summary>노트 글자(원래 글자).</summary>
@@ -79,13 +90,25 @@ public class TypedDocument
     /// 오타·빈칸에 색 태그를 붙인 전체 글. 아직 안 친 부분도 들어 있다 (maxVisibleCharacters로 가린다).
     /// </summary>
     /// <param name="typoColorHex">오타 글자 색, 예: "#6E6A8A"</param>
-    public string BuildRichText(string typoColorHex)
+    /// <param name="guideColorHex">가이드 글자(다음에 칠 글자) 색. null이면 가이드를 따로 칠하지 않는다.</param>
+    public string BuildRichText(string typoColorHex, string guideColorHex = null)
     {
-        var sb = new StringBuilder(OriginalText.Length + 32);
+        var sb = new StringBuilder(OriginalText.Length + 48);
         for (int i = 0; i < segments.Count; i++)
         {
             string seg = segments[i];
             int at = typeableOffsets[i];
+
+            // 다음에 칠 조각: 노트 글자까지(앞에 붙은 따옴표 포함)를 가이드 색으로. 뒤의 공백·부호는 아직 안 보이므로 그대로.
+            if (i == JudgedCount && guideColorHex != null)
+            {
+                sb.Append("<color=").Append(guideColorHex).Append('>')
+                  .Append(seg, 0, at + 1)
+                  .Append("</color>")
+                  .Append(seg, at + 1, seg.Length - at - 1);
+                continue;
+            }
+
             switch (states[i])
             {
                 case TypedState.Typo:
