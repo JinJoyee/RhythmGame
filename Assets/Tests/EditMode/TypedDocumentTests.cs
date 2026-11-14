@@ -1,0 +1,114 @@
+using System;
+using NUnit.Framework;
+
+public class TypedDocumentTests
+{
+    private const string Typo = "#777777";
+
+    [Test]
+    public void 시작하면_아무것도_안_보이고_노트수는_글자수와_같다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        Assert.AreEqual(4, doc.NoteCount);
+        Assert.AreEqual(0, doc.VisibleCharacterCount);
+        Assert.AreEqual("새벽 세 시.", doc.BuildRichText(Typo));
+    }
+
+    [Test]
+    public void Hit하면_공백과_문장부호까지_같이_보인다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkCorrect(0);   // "새"
+        Assert.AreEqual(1, doc.VisibleCharacterCount);
+        doc.MarkCorrect(1);   // "벽 "
+        Assert.AreEqual(3, doc.VisibleCharacterCount);
+        doc.MarkCorrect(2);   // "세 "
+        doc.MarkCorrect(3);   // "시."
+        Assert.AreEqual("새벽 세 시.".Length, doc.VisibleCharacterCount);
+    }
+
+    [Test]
+    public void 오타는_그_글자만_색_태그로_바뀌고_뒤의_문장부호는_그대로다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkCorrect(0);
+        doc.MarkCorrect(1);
+        doc.MarkCorrect(2);
+        doc.MarkTypo(3, '사');
+        Assert.AreEqual("새벽 세 <color=#777777>사</color>.", doc.BuildRichText(Typo));
+        Assert.AreEqual(TypedState.Typo, doc.GetState(3));
+    }
+
+    [Test]
+    public void 빈칸은_원래_글자를_투명하게_두어_자리를_유지한다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkBlank(0);
+        Assert.AreEqual("<color=#00000000>새</color>벽 세 시.", doc.BuildRichText(Typo));
+        Assert.AreEqual(1, doc.VisibleCharacterCount);
+    }
+
+    [Test]
+    public void 태그는_보이는_글자수에_들어가지_않는다()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        doc.MarkTypo(0, '세');
+        doc.MarkBlank(1);
+        // 태그와 상관없이 원문 기준 "새벽 " = 3글자
+        Assert.AreEqual(3, doc.VisibleCharacterCount);
+    }
+
+    [Test]
+    public void 글_앞의_따옴표는_첫_노트와_같이_보이고_오타는_따옴표_뒤_글자에_붙는다()
+    {
+        var doc = new TypedDocument("\"아.\"");
+        Assert.AreEqual(1, doc.NoteCount);
+        doc.MarkTypo(0, '어');
+        Assert.AreEqual("\"<color=#777777>어</color>.\"", doc.BuildRichText(Typo));
+        Assert.AreEqual(4, doc.VisibleCharacterCount);
+        Assert.AreEqual('아', doc.GetOriginalChar(0));
+    }
+
+    [Test]
+    public void 노트를_건너뛰거나_두번_기록하면_예외()
+    {
+        var doc = new TypedDocument("새벽 세 시.");
+        Assert.Throws<InvalidOperationException>(() => doc.MarkCorrect(1));
+        doc.MarkCorrect(0);
+        Assert.Throws<InvalidOperationException>(() => doc.MarkCorrect(0));
+    }
+
+    [Test]
+    public void 마지막_노트_뒤에_더_기록하면_예외()
+    {
+        var doc = new TypedDocument("아.");
+        doc.MarkCorrect(0);
+        Assert.Throws<InvalidOperationException>(() => doc.MarkCorrect(1));
+    }
+
+    [Test]
+    public void 스테이지1_글_전체를_치면_전체가_보인다()
+    {
+        string text = new StageChartTextProbe().Text;
+        var doc = new TypedDocument(text);
+        Assert.AreEqual(78, doc.NoteCount);
+        for (int i = 0; i < doc.NoteCount; i++) doc.MarkCorrect(i);
+        Assert.AreEqual(text.Length, doc.VisibleCharacterCount);
+        Assert.AreEqual(text, doc.BuildRichText(Typo));
+    }
+
+    // StageChart 기본값 글을 그대로 쓴다 (ScriptableObject 생성 없이 글만 가져오기)
+    private class StageChartTextProbe
+    {
+        public string Text
+        {
+            get
+            {
+                var chart = UnityEngine.ScriptableObject.CreateInstance<StageChart>();
+                string t = chart.Text;
+                UnityEngine.Object.DestroyImmediate(chart);
+                return t;
+            }
+        }
+    }
+}

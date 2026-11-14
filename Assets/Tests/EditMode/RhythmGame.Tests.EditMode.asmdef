@@ -4,6 +4,7 @@
     "references": [
         "RhythmGame.Judgement",
         "RhythmGame.Chart",
+        "RhythmGame.Typing",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],
