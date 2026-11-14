@@ -2212,7 +2212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 81cbe97ee99a5eb4aa38d2ce6ea2d08b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Conductor
-  bpm: 92
+  bpm: 91.36
   firstBeatOffsetSec: 21.5
   audioLatencyMs: 0
   playOnStart: 1
