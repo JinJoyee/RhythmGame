@@ -246,7 +246,10 @@
     씬의 디버그 로그 끔(ConfirmInput Log Inputs, StageController Log Judgements — 둘 다 켜져 있었음), Windows 빌드 성공(약 107MB)
     - 빌드할 때 Unity가 URP 설정(UniversalRP·GlobalSettings·DefaultVolumeProfile)·ProjectSettings(preloadedAssets, Batching)·
       UnityConnectSettings(m_Enabled 0→1)를 자동으로 다시 씀 → 의도한 변경이 아니라 커밋하지 않고 둠
-  - **다음: exe 직접 실행해서 확인 (시작 화면 안내 글, 띵 안 남, 전체 화면, 처음으로 돌아가기)**
+    - 빌드 중 Performance Testing 패키지가 `Assets/Resources/PerformanceTest*.json` 2개를 잠깐 만들고 빌드 끝나면 스스로 지움
+      (git에 들어간 적 없음). 빌드가 중간에 실패해 남아 있으면 커밋하지 말고 지운다
+  - **빌드 확인 완료, 데모 준비 끝** (11/15, exe 직접 실행): 전체 화면, 시작 화면 조작법 안내, 띵 안 남,
+    결과 화면 → 처음으로 돌아가기, 두 번째 판까지 정상
   - **데모 방식 (11/15 변경): 내 노트북에 게임을 켜 두고, 다른 사람들이 돌아다니며 직접 플레이**
     - 파일 공유·itch.io·zip·데모 영상·익명 설정은 하지 않는다 (필요 없음)
     - 빌드: Windows, 전체 화면, 출력 폴더 `C:\Dev\Builds\DawnTypewriter` (저장소 밖). exe 실행·확인은 개발자가 직접
