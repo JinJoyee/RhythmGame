@@ -25,6 +25,11 @@ public class StartScreen : MonoBehaviour
     [SerializeField] private TMP_Text promptText;
     [Tooltip("{0} 자리에 키 이름이 들어간다")]
     [SerializeField] private string promptFormat = "{0}를 눌러 시작";
+    [Tooltip("조작법 안내 글 (없어도 됨)")]
+    [SerializeField] private TMP_Text hintText;
+    [Tooltip("{0} 자리에 키 이름이 들어간다. 줄바꿈은 \\n")]
+    [TextArea(2, 4)]
+    [SerializeField] private string hintFormat = "{0} 키 하나만 씁니다\n커서 칸이 꽉 차는 순간에 누르세요";
     [Tooltip("시작을 누른 뒤 시작 화면이 사라지는 시간(초)")]
     [Min(0f)]
     [SerializeField] private float titleFadeOutSec = 0.8f;
@@ -64,6 +69,7 @@ public class StartScreen : MonoBehaviour
     {
         string key = confirmInput.KeyDisplayName();
         if (promptText != null) promptText.text = string.Format(promptFormat, key);
+        if (hintText != null) hintText.text = string.Format(hintFormat, key);
         if (restartPromptText != null)
         {
             restartPromptText.text = string.Format(restartFormat, key);
