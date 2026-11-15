@@ -150,7 +150,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ConfirmInput
   confirmAction: {fileID: -2514053285330920356, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}
   conductor: {fileID: 1758975458}
-  logInputs: 1
+  logInputs: 0
 --- !u!4 &374117
 Transform:
   m_ObjectHideFlags: 0
@@ -4375,8 +4375,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -140}
-  m_SizeDelta: {x: 1400, y: 50}
+  m_AnchoredPosition: {x: 0, y: -115}
+  m_SizeDelta: {x: 1400, y: 90}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &674376241
 MonoBehaviour:
@@ -4398,8 +4398,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBC15\uC790\uC5D0 \uB9DE\uCDB0 \uB204\uB974\uBA74 \uD55C \uAE00\uC790\uC529
-    \uC368\uC9D1\uB2C8\uB2E4"
+  m_text: "Space \uD0A4 \uD558\uB098\uB9CC \uC501\uB2C8\uB2E4\n\uCEE4\uC11C \uCE78\uC774
+    \uAF49 \uCC28\uB294 \uC21C\uAC04\uC5D0 \uB204\uB974\uC138\uC694"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: aec599f922630e746a426725f63d9365, type: 2}
   m_sharedMaterial: {fileID: 6168984495169445873, guid: aec599f922630e746a426725f63d9365, type: 2}
@@ -6088,7 +6088,7 @@ MonoBehaviour:
   confirmInput: {fileID: 374116}
   chart: {fileID: 11400000, guid: f02da7a69919cf54f808a102101a8235, type: 2}
   judgementSettings: {fileID: 11400000, guid: b1355850d90b0f7439262a8fbbdffc49, type: 2}
-  logJudgements: 1
+  logJudgements: 0
 --- !u!4 &1026340679
 Transform:
   m_ObjectHideFlags: 0
@@ -7215,7 +7215,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1239542579}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2c0a8ba91ce1c904087381ecc0a44c15, type: 3}
   m_Name: 
@@ -8617,6 +8617,9 @@ MonoBehaviour:
   titleGroup: {fileID: 1538564525}
   promptText: {fileID: 2129955174}
   promptFormat: "{0}\uB97C \uB20C\uB7EC \uC2DC\uC791"
+  hintText: {fileID: 674376241}
+  hintFormat: "{0} \uD0A4 \uD558\uB098\uB9CC \uC501\uB2C8\uB2E4\n\uCEE4\uC11C \uCE78\uC774
+    \uAF49 \uCC28\uB294 \uC21C\uAC04\uC5D0 \uB204\uB974\uC138\uC694"
   titleFadeOutSec: 0.8
   promptBlinkSec: 1.6
   promptMinAlpha: 0.35
@@ -11629,7 +11632,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -60}
+  m_AnchoredPosition: {x: 0, y: -30}
   m_SizeDelta: {x: 1400, y: 60}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &2129955174
