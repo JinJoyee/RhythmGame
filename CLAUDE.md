@@ -121,7 +121,9 @@
       클라이맥스 노트는 Climax Multiplier만큼 크게. 곡선은 `HitPop`(순수 C#, 판정 순간 최대 → (1-t)^power로 감소)
     - 흔들림은 위치, 숨쉬기는 크기만 바꿔서 같은 Monitor를 써도 서로 덮어쓰지 않는다
     - 음높이 변화는 기존 `TypewriterSound`의 Pitch Variation(0.06). 노트 번호로 정하는 결정적 랜덤 (같은 노트 = 같은 음, 재현 가능)
-  - (완료, 11/15 진짜 띵 파일로 교체 후 플레이 확인) ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`)
+  - (뺌, 11/15 데모 직전) ⑨ 문장 끝 연출: 마침표가 찍히는 노트에서 "띵" 소리(`Assets/Audio/TypeBell.mp3`)
+    - 뺀 이유: 키보드로 치는 게임이라 타자기 종소리가 어울리지 않음. "탁" 타자음은 유지
+    - 씬에서 `SentenceBell` 컴포넌트만 꺼 둠 (코드·TypeBell.mp3·테스트는 남김 → 다시 켜면 그대로 동작)
     - `SentenceBell`(TypewriterSound 오브젝트): 문장 끝 노트는 글에서 자동으로 찾음(`TypingText.FindSentenceEndNotes`, 부호 . ! ? …)
     - **Hit일 때만** 울림 (소리 = "입력이 맞았다" 신호, "탁"과 같은 규칙). Inspector의 Ring On Miss로 Miss에도 울리게 바꿀 수 있음
     - 전용 AudioSource 1개 (TypewriterSound의 4개와 따로 → "탁"이 "띵"을 끊지 않음). 앞 무음은 TypewriterSound와 같은 방법으로 건너뜀
@@ -153,7 +155,7 @@
 - Miss는 붉은 경고 대신 화면이 살짝 어두워지는(dim) 효과.
 - 이펙트는 최소한으로. 판정 순간의 명확한 피드백이 우선.
 - 한글 폰트: D2Coding, TextMeshPro Dynamic 폰트 에셋(`Assets/Fonts/D2Coding SDF.asset`)으로 시작.
-  데모 빌드 전에 Static 에셋으로 바꾼다 (일요일 일정 참고. 오타 글자도 화면에 나오므로 오타 후보 글자까지 포함해야 한다).
+  데모 이후 Static 에셋으로 바꾼다 (일정 참고. 오타 글자도 화면에 나오므로 오타 후보 글자까지 포함해야 한다).
 - TMP Settings의 Modern Hangul Line Breaking Rules를 켜 둔다 (한글을 띄어쓰기 단위로 줄바꿈).
 
 ### 음악
@@ -238,23 +240,24 @@
   - ⑨ 띵 + 시작 화면 완료 (플레이 확인: 시작 화면 "좋네", 띵은 TypeBell.mp3 교체 후 확인). 시작 화면: `Canvas/StartPanel`(StartScreen) — 제목·"Space를 눌러 시작"(깜빡임)·음원 크레딧.
     Confirm → Conductor.StartSong (Conductor Play On Start 끔). 결과 화면 1.5초 뒤 Confirm → 씬 다시 불러오기로 처음으로
     (컴포넌트마다 리셋을 빠뜨릴 위험 없이 확실히 초기화). 키 이름은 Confirm 바인딩에서 읽음(`ConfirmInput.KeyDisplayName`)
-  - **다음: missing script 경고 원인 찾기 → 빌드 준비, 고양이(⑩-5)는 시간 남으면**
     (⑩ 콤보 표시는 빼고 책상 장면으로 대체. 연출 목록 참고, 모든 연출 값은 Inspector에서 조절)
-  - 일 오전: ⑦ 화면 숨쉬기 → ⑧ Hit 손맛 → ⑪ 차트 다듬기(제안·상의) → ⑩ 책상 장면 → ⑨ 문장 끝 "띵"
-  - 일 오후 (필수, 줄이지 않음): **시작 화면** — "Space를 눌러 시작". Confirm 액션으로 시작(키 하드코딩 X),
-    누르면 곡 재생(Conductor.StartSong) → 결과 화면에서 다시 시작으로 돌아올 수 있게.
-    (지금은 Conductor의 playOnStart로 씬 시작과 동시에 곡이 나옴 → 데모 받은 사람이 준비 없이 시작하게 됨)
-  - 일 오후: 시작 화면이 끝나면 남은 연출은 멈추고 플레이테스트, Windows 빌드로.
-    - 데모는 Windows 빌드 파일을 익명으로 공유한다.
-    - 데모 설문에 "음악이 먹먹해지는 효과가 도움이 됐는지 / 방해가 됐는지" 질문 넣기
-      (반응에 따라 데모 이후 "잘 칠수록 음악이 선명해지는 보상형"으로 바꿀지 검토)
+  - missing script 경고: 원인 확인 완료 (Play 중 컴파일, "발견·수정한 버그" 참고)
+  - 데모 직전 정리 (완료): ⑨ 띵 뺌, 시작 화면에 조작법 안내(HintText, `StartScreen`의 Hint Format — 키 이름은 바인딩에서),
+    씬의 디버그 로그 끔(ConfirmInput Log Inputs, StageController Log Judgements — 둘 다 켜져 있었음), Windows 빌드 성공(약 107MB)
+    - 빌드할 때 Unity가 URP 설정(UniversalRP·GlobalSettings·DefaultVolumeProfile)·ProjectSettings(preloadedAssets, Batching)·
+      UnityConnectSettings(m_Enabled 0→1)를 자동으로 다시 씀 → 의도한 변경이 아니라 커밋하지 않고 둠
+  - **다음: exe 직접 실행해서 확인 (시작 화면 안내 글, 띵 안 남, 전체 화면, 처음으로 돌아가기)**
+  - **데모 방식 (11/15 변경): 내 노트북에 게임을 켜 두고, 다른 사람들이 돌아다니며 직접 플레이**
+    - 파일 공유·itch.io·zip·데모 영상·익명 설정은 하지 않는다 (필요 없음)
+    - 빌드: Windows, 전체 화면, 출력 폴더 `C:\Dev\Builds\DawnTypewriter` (저장소 밖). exe 실행·확인은 개발자가 직접
     - Player Settings: Company Name `JJ`, Product Name `DawnTypewriter` (앞으로도 계속 쓸 이름)
-    - 빌드 전에 D2Coding 폰트 에셋을 Dynamic에서 Static으로 바꾼다 (Dynamic은 새 글자가 쓰일 때마다 아틀라스가 바뀌어 git 변경으로 계속 잡힘).
-      글에 쓰인 글자 + 오타 후보 글자만 담는다.
-    - 빌드 후 zip에 넣기 전에 `..._BurstDebugInformation_DoNotShip` 폴더는 제외한다.
+    - 폰트는 Dynamic 그대로 빌드 (빌드된 게임에선 아틀라스 변경이 git에 영향 없음). **Static 폰트 교체는 데모 이후**
+      (글에 쓰인 글자 + 오타 후보 글자만 담기)
     - 게임 안 크레딧에는 음원 출처(Chillhop Night Drive by DesiFreeMusic via Pixabay, AI 생성 음원)만 넣고 실명은 넣지 않는다.
-  - 밀리면 줄일 순서: ⑩ 책상 장면의 뒤쪽 소품부터(5 고양이 → 4 머그컵 → 3 스탠드) → ⑨ 문장 끝. ⑪ 차트 다듬기는 "어려워서 못 맞춤" 피드백이 있어 최소한 클라이맥스 난이도는 데모 전에 손본다. 시작 화면은 줄이지 않는다.
-- 데모 이후: 판정·싱크 튜닝, QA 문서.
+    - 플레이한 사람에게 "음악이 먹먹해지는 효과가 도움이 됐는지 / 방해가 됐는지" 물어보기
+      (반응에 따라 데모 이후 "잘 칠수록 음악이 선명해지는 보상형"으로 바꿀지 검토)
+  - 고양이(⑩-5)는 하지 않음 (데모 이후 시간 나면)
+- 데모 이후: Static 폰트 교체, 판정·싱크 튜닝, QA 문서.
 
 스트레치 골(핵심 완성 후에만): 판정 3단계, 보류 규칙, 게임 창 이동 연출(SetWindowPos), 추가 스테이지
 
@@ -284,7 +287,7 @@
     Lamp(Glow, Base, LowerArm, UpperArm, Joint, Bulb, Shade) / MonitorStand / Monitor(크기 0.8) > Screen > Content(Cursor, DocumentText, SaveIndicator) /
     Keyboard(Body, Keys, Spacebar[KeyPressAnimator]) / Mug(Steam > Wisp1~3, Handle, Body, Rim) / Cat(Body, EarL·EarR, Head, Tail) / Dimmer /
     StartPanel[StartScreen](TitleText, PromptText, HintText, CreditText) / ResultPanel(…, RestartPrompt)
-  - TypewriterSound 오브젝트에 SentenceBell (⑨ 띵)
+  - TypewriterSound 오브젝트에 SentenceBell (⑨ 띵, 컴포넌트 꺼 둠)
 - 모니터 글자 크기: 줄바꿈은 "글 상자 폭 ÷ 글자 크기" 비율로 정해진다 → 글자를 키우려면 폭도 같은 비율로 넓힌다.
   11/15 모니터 0.7배에서 글자가 작아 보여 → Monitor 0.8배 + DocumentText 여백 64 → 32(폭 1096 → 1160) +
   글자 크기 40 → 42.34(같은 비율). 줄 시작 글자 번호 0/34/62/95로 전후 같음 확인. 화면상 글자 약 28 → 34px (플레이 확인)
