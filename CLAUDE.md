@@ -332,6 +332,12 @@
   (SHA256·크기·수정 시각 동일). 코드는 정상 재생 중이었지만 같은 순간에 같은 소리가 겹쳐 하나로 들림.
   AudioSource는 처음부터 분리돼 있어 덮어쓰기·끊김은 원인이 아니었음. 확인 방법: 두 클립의 피크·RMS·구간 음량 비교 → 해시 비교.
   수정: 진짜 띵 소리 파일을 같은 이름으로 덮어씀 (.meta 유지 → 씬 연결 그대로)
+- (작업 과정) "The referenced script (Unknown) on this Behaviour is missing!" 경고 4개 (11/15): 씬·프리팹에 빠진 스크립트 0개,
+  씬이 참조하는 스크립트 GUID 전부 정상 → 데이터 문제가 아님. 에디터가 Play 중일 때 MCP로 스크립트 컴파일(refresh)을 요청한 직후에만 찍힘
+  (같은 시점에 MCP 재연결 로그 = 도메인 리로드). Preferences의 Script Changes While Playing = Recompile And Continue Playing이라
+  Play 중에 스크립트가 다시 불려 오는 동안 컴포넌트가 잠깐 스크립트를 못 찾은 것으로 판단. 재발 방지: Play 중엔 컴파일 요청 안 함 (MCP 규칙)
+  - 참고: Enter Play Mode Options에서 도메인 리로드가 꺼져 있음 → static 값이 Play 사이에 남는다. 지금 static은 읽기 전용 표(TypoGenerator)뿐이라 문제없음.
+    static 필드·이벤트를 새로 만들 땐 Play 시작 시 초기화할 것
 - (작업 과정) 커밋 두 개가 하나로 섞여 푸시됨 (11/15, `7105791`): 코드 커밋 메시지에 든 큰따옴표("일단 자자.")를 PowerShell이
   git 인자로 잘못 나눠 첫 커밋이 실패 → 확인 없이 이어서 씬 커밋을 실행해 스테이징된 코드까지 함께 들어감.
   기록을 바꾸는 강제 푸시는 하지 않고 그대로 둠. 재발 방지: 메시지는 `git commit -F`로, 커밋마다 성공 확인 후 진행 (Git 섹션)
@@ -343,6 +349,8 @@
 - 오브젝트나 에셋 삭제는 반드시 확인받고 한다.
 - 씬 작업이 끝나면 씬을 저장하고, 바뀐 내용을 요약한다.
 - 플레이 모드 실행은 개발자가 직접 한다 (MCP로 Play 하지 않음). 대신 확인할 항목을 정리해 준다.
+- 스크립트 컴파일·테스트·씬 수정 전에 에디터가 Play 중인지 확인한다 (`EditorApplication.isPlaying`). Play 중이면 멈춰 달라고 요청한다
+  (Play 중 컴파일은 missing script 경고를 내고, 씬 수정은 Play를 끄면 사라진다).
 - 화면 확인: Screen Space-Overlay 캔버스는 MCP 스크린샷에 안 찍힌다. 캔버스를 잠깐 Screen Space-Camera로 바꿔
   RenderTexture로 렌더링 → `Temp/Captures/`에 PNG 저장 → 원래대로 되돌리는 방식으로 확인한다.
 - 새 SerializeField 기본값을 바꿔도 씬에 이미 저장된 값은 안 바뀐다. 필요하면 씬 값도 같이 맞춘다.
